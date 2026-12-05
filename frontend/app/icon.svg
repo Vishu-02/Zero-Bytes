@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DocuProof">
+  <rect width="64" height="64" rx="14" fill="#0b1220" />
+  <path
+    d="M32 12l15 6v12c0 10.5-6.4 18.3-15 22-8.6-3.7-15-11.5-15-22V18l15-6z"
+    fill="none"
+    stroke="#22d3ee"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M24.5 32.5l5.2 5.2 10-10.4"
+    fill="none"
+    stroke="#67e8f9"
+    stroke-width="3.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="49" cy="15" r="3.4" fill="#34d399" stroke="#0b1220" stroke-width="1.6" />
+</svg>
