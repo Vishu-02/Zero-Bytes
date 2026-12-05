@@ -37,7 +37,7 @@ _TYPE_TO_MIME: dict[DocumentType, str] = {
 
 def sanitize_filename(filename: str) -> str:
     """Return a safe display basename without directory traversal or control characters."""
-    cleaned = filename.replace("\x00", "").strip()
+    cleaned = filename.replace("\x00", "").strip().replace("\\", "/")
     basename = Path(cleaned).name
     return basename or "unnamed_document"
 
