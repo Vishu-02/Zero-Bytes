@@ -1,0 +1,24 @@
+# DocuProof Backend Dependencies (Python >= 3.11)
+# Verified compatible with Python 3.11 - 3.14
+
+# Web API & Validation
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+python-multipart==0.0.34
+
+# Cryptography
+cryptography==51.0.1
+
+# QR, PDF & Image Processing
+qrcode==8.2
+opencv-python==5.1.0.95
+PyMuPDF==2.2
+pillow==13.0.0
+
+# OCR (requires system tesseract-ocr binary)
+pytesseract==0.3.13
+
+# Testing
+pytest==9.2.0
+httpx==0.29.0
