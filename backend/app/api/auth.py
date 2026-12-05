@@ -7,6 +7,11 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user, resolve_user_profile
+from app.auth.direct_login import (
+    build_direct_profile,
+    create_direct_access_token,
+    is_direct_login_enabled,
+)
 from app.auth.supabase_auth_service import (
     AuthServiceError,
     SupabaseAuthService,
@@ -15,6 +20,7 @@ from app.auth.supabase_auth_service import (
 from app.db import UserProfile, get_db
 from app.schemas.auth import (
     AuthUserProfile,
+    DirectLoginRequest,
     ForgotPasswordRequest,
     LoginRequest,
     LoginResponse,
@@ -57,6 +63,30 @@ async def login(
         expires_at=identity.expires_at,
         remember_me=payload.remember_me,
         user=profile,
+    )
+
+
+@router.post(
+    "/direct-login",
+    response_model=LoginResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Direct 1-click login for Issuer or Verifier role (when enabled)",
+)
+async def direct_login(payload: DirectLoginRequest) -> LoginResponse:
+    if not is_direct_login_enabled():
+        raise AuthServiceError(
+            "Direct login is disabled on this server.",
+            status_code=403,
+            code="DIRECT_LOGIN_DISABLED",
+        )
+    token, expires_in, expires_at = create_direct_access_token(payload.role)
+    return LoginResponse(
+        access_token=token,
+        refresh_token=None,
+        expires_in=expires_in,
+        expires_at=expires_at,
+        remember_me=True,
+        user=build_direct_profile(payload.role),
     )
 
 

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import {
+  directLoginWithRole,
   getCurrentUserProfile,
   loginWithPassword,
   logoutSession,
@@ -14,7 +15,7 @@ import {
   getStoredUserJson,
   saveAuthSession,
 } from "@/lib/auth-storage";
-import type { AuthUserProfile, LoginRequest } from "@/lib/contracts";
+import type { AuthUserProfile, LoginRequest, UserRole } from "@/lib/contracts";
 
 interface AuthContextValue {
   user: AuthUserProfile | null;
@@ -22,6 +23,7 @@ interface AuthContextValue {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (payload: LoginRequest) => Promise<AuthUserProfile>;
+  directLogin: (role: UserRole) => Promise<AuthUserProfile>;
   logout: () => Promise<void>;
 }
 
@@ -90,6 +92,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return response.user;
   }, []);
 
+  const directLogin = React.useCallback(async (role: UserRole) => {
+    const response = await directLoginWithRole(role);
+    saveAuthSession(
+      response.access_token,
+      JSON.stringify(response.user),
+      true,
+    );
+    setAccessToken(response.access_token);
+    setUser(response.user);
+    return response.user;
+  }, []);
+
   const logout = React.useCallback(async () => {
     await logoutSession();
     clearAuthSession();
@@ -105,9 +119,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isLoading,
       isAuthenticated: Boolean(user && accessToken),
       login,
+      directLogin,
       logout,
     }),
-    [user, accessToken, isLoading, login, logout],
+    [user, accessToken, isLoading, login, directLogin, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async redirects() {
     return [
+      { source: "/templates", destination: "/console/templates", permanent: false },
       { source: "/issue", destination: "/console/issue", permanent: false },
       { source: "/verify", destination: "/console/verify", permanent: false },
       {

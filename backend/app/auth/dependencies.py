@@ -8,6 +8,7 @@ from fastapi import Depends, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.auth.direct_login import verify_direct_access_token
 from app.auth.supabase_auth_service import (
     AuthServiceError,
     SupabaseAuthService,
@@ -68,6 +69,10 @@ def get_current_user(
             status_code=401,
             code="AUTH_REQUIRED",
         )
+
+    direct_profile = verify_direct_access_token(credentials.credentials)
+    if direct_profile is not None:
+        return direct_profile
 
     identity = auth_service.validate_access_token(credentials.credentials)
     return resolve_user_profile(db, identity.user_id, identity.email)

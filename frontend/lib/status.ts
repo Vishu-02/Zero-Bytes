@@ -107,6 +107,7 @@ export function overallStatusMeta(
         label: "Verification status unknown",
         shortLabel: "Unknown",
         tone: "neutral",
+        icon: HelpCircle,
         description:
           "The backend returned an unrecognized verification status.",
       };
@@ -151,6 +152,7 @@ export function signatureStatusMeta(status: SignatureStatus): StatusMeta {
         label: "Signature status unknown",
         shortLabel: "Unknown",
         tone: "neutral",
+        icon: HelpCircle,
         description: "The backend returned an unrecognized signature status.",
       };
   }
@@ -193,6 +195,7 @@ export function qrStatusMeta(status: QrStatus): StatusMeta {
         label: "QR status unknown",
         shortLabel: "Unknown",
         tone: "neutral",
+        icon: HelpCircle,
         description: "The backend returned an unrecognized QR status.",
       };
   }

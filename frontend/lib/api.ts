@@ -11,6 +11,7 @@ import type {
   LoginRequest,
   LoginResponse,
   RegisterVerifierRequest,
+  UserRole,
   VerifyDocumentResponse,
 } from "@/lib/contracts";
 import {
@@ -207,6 +208,20 @@ export async function loginWithPassword(
 ): Promise<LoginResponse> {
   try {
     const { data } = await http.post<LoginResponse>("/auth/login", payload);
+    return data;
+  } catch (error) {
+    throw toDocuProofApiError(error);
+  }
+}
+
+/** `POST /api/v1/auth/direct-login` */
+export async function directLoginWithRole(
+  role: UserRole,
+): Promise<LoginResponse> {
+  try {
+    const { data } = await http.post<LoginResponse>("/auth/direct-login", {
+      role,
+    });
     return data;
   } catch (error) {
     throw toDocuProofApiError(error);

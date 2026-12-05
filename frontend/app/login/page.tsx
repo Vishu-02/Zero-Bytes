@@ -52,7 +52,8 @@ const ROLE_OPTIONS: {
 
 function LoginScreen() {
   const router = useRouter();
-  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, login, directLogin } =
+    useAuth();
 
   const [selectedRole, setSelectedRole] = React.useState<UserRole>("verifier");
   const [mode, setMode] = React.useState<"login" | "register" | "forgot">(
@@ -153,6 +154,25 @@ function LoginScreen() {
         err instanceof DocuProofApiError
           ? err.message
           : "Authentication failed. Please check your credentials.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDirectLogin(role: UserRole) {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setSelectedRole(role);
+    setSubmitting(true);
+    try {
+      await directLogin(role);
+      router.replace("/console");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof DocuProofApiError
+          ? err.message
+          : "Direct login failed. Please check the backend connection.",
       );
     } finally {
       setSubmitting(false);
@@ -448,6 +468,38 @@ function LoginScreen() {
                       : "Send reset link"}
               </Button>
             </form>
+
+            {mode === "login" ? (
+              <div className="mt-5 rounded-xl border border-dashed border-border-strong bg-surface-2 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                  Direct login (no password required)
+                </p>
+                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    disabled={submitting}
+                    onClick={() => void handleDirectLogin("issuer")}
+                    className="w-full"
+                  >
+                    <FileBadge2 className="h-4 w-4" aria-hidden="true" />
+                    Direct Issuer
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    disabled={submitting}
+                    onClick={() => void handleDirectLogin("verifier")}
+                    className="w-full"
+                  >
+                    <ScanSearch className="h-4 w-4" aria-hidden="true" />
+                    Direct Verifier
+                  </Button>
+                </div>
+              </div>
+            ) : null}
 
             <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted">
               {mode === "login" ? (

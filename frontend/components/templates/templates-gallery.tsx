@@ -88,7 +88,7 @@ export function TemplatesGallery() {
         }
         actions={
           <Link
-            href={`/issue?template=${selectedId}`}
+            href={`/console/issue?template=${selectedId}`}
             onClick={() => saveSelectedTemplateId(selectedId)}
             className={buttonVariants({ variant: "primary", size: "md" })}
           >
@@ -303,7 +303,7 @@ export function TemplatesGallery() {
 
             <div className="border-t border-border pt-3">
               <Link
-                href={`/issue?template=${selectedId}`}
+                href={`/console/issue?template=${selectedId}`}
                 onClick={() => saveSelectedTemplateId(selectedId)}
                 className={buttonVariants({
                   variant: "primary",

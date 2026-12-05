@@ -33,6 +33,12 @@ class LoginRequest(BaseModel):
         return value.strip().lower() if isinstance(value, str) else value
 
 
+class DirectLoginRequest(BaseModel):
+    """Direct role-based demo login payload."""
+
+    role: UserRole = Field(..., description="Role to sign in as ('issuer' or 'verifier').")
+
+
 class RegisterVerifierRequest(BaseModel):
     """Public self-registration payload (strictly restricted to VERIFIER role)."""
 

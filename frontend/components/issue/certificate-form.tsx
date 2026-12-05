@@ -187,7 +187,7 @@ export function CertificateForm() {
                 </button>
               ))}
               <Link
-                href="/templates"
+                href="/console/templates"
                 className="ml-1 text-[11px] font-medium text-primary hover:underline"
               >
                 Preview all

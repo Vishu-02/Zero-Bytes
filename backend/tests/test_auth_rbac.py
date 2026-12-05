@@ -247,3 +247,25 @@ def test_rbac_cross_role_enforcement_and_logout(auth_client: TestClient) -> None
         headers={"Authorization": f"Bearer {issuer_tok}"},
     )
     assert after_logout.status_code == 401
+
+
+def test_direct_login_for_both_roles(
+    auth_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for role in ("issuer", "verifier"):
+        resp = auth_client.post("/api/v1/auth/direct-login", json={"role": role})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["user"]["role"] == role
+        tok = body["access_token"]
+
+        me = auth_client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {tok}"},
+        )
+        assert me.status_code == 200
+        assert me.json()["role"] == role
+
+    monkeypatch.setenv("ENABLE_DIRECT_LOGIN", "false")
+    disabled_resp = auth_client.post("/api/v1/auth/direct-login", json={"role": "issuer"})
+    assert disabled_resp.status_code == 403
