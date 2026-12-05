@@ -10,21 +10,51 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { CertificateCanvas } from "@/components/templates/certificate-canvas";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  getTemplateMeta,
+  type CertificatePreviewData,
+  type CertificateTemplateId,
+} from "@/lib/certificate-templates";
 import type { IssueCertificateResponse } from "@/lib/contracts";
 import { downloadBase64File } from "@/lib/download";
 import { formatDate } from "@/lib/utils";
 
 export function IssuanceResult({
   result,
+  templateId = "classic-academic",
 }: {
   result: IssueCertificateResponse;
+  templateId?: CertificateTemplateId;
 }) {
   const [downloadError, setDownloadError] = React.useState<string | null>(null);
+  const templateMeta = getTemplateMeta(templateId);
+
+  const previewData: CertificatePreviewData = {
+    institutionName: result.canonical_payload.institution_name,
+    certificateTitle:
+      templateId === "event-participation"
+        ? "Certificate of Participation"
+        : templateId === "premium-achievement"
+          ? "Certificate of Excellence"
+          : "Certificate of Academic Achievement",
+    studentName: result.canonical_payload.recipient_name,
+    courseOrEventName:
+      result.canonical_payload.program_name ||
+      result.canonical_payload.degree_or_credential,
+    gradeOrAchievement: result.canonical_payload.grade_or_score,
+    issueDate: result.canonical_payload.issue_date,
+    documentId: result.certificate_id,
+    signatoryName: "Authorized Signatory",
+    signatoryDesignation: "Office of the Registrar",
+    qrImageBase64: result.qr_image_base64 ?? null,
+    isBackendIssued: Boolean(result.qr_image_base64),
+  };
 
   function handleDownload() {
     setDownloadError(null);
@@ -149,6 +179,18 @@ export function IssuanceResult({
                 mono
               />
             </dl>
+          </div>
+
+          <div>
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-2">
+                Template preview ({templateMeta.name})
+              </h3>
+              <Badge variant="neutral">Visual preview · Backend PDF attached</Badge>
+            </div>
+            <div className="rounded-xl border border-border bg-slate-100/80 p-3 sm:p-4">
+              <CertificateCanvas templateId={templateId} data={previewData} />
+            </div>
           </div>
 
           {downloadError ? (

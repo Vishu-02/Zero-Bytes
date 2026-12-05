@@ -1,4 +1,5 @@
 import type { VerifyDocumentResponse } from "@/lib/contracts";
+import { normalizeVerifyResponse } from "@/lib/normalize-verify-response";
 
 /**
  * The proposed API contract has no `GET /verifications/{id}` endpoint and no
@@ -27,7 +28,7 @@ export function saveVerificationResult(
   fileName: string | null,
 ): StoredVerification {
   const stored: StoredVerification = {
-    result,
+    result: normalizeVerifyResponse(result),
     savedAt: new Date().toISOString(),
     fileName,
   };
@@ -68,8 +69,12 @@ export function loadVerificationResult(): StoredVerification | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredVerification;
     if (!parsed?.result?.verification_id) return null;
-    memoryStore = parsed;
-    return parsed;
+    const normalized: StoredVerification = {
+      ...parsed,
+      result: normalizeVerifyResponse(parsed.result),
+    };
+    memoryStore = normalized;
+    return normalized;
   } catch {
     return null;
   }

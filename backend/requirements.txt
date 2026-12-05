@@ -23,6 +23,7 @@ zxing-cpp==3.2.1
 opencv-python==5.1.0.95
 PyMuPDF==2.2
 pillow==13.0.0
+reportlab>=4.0.0
 
 # OCR (requires system tesseract-ocr binary)
 pytesseract==0.3.13

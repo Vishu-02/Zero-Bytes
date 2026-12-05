@@ -79,6 +79,8 @@ export interface IssueCertificateResponse {
   pdf_mime_type: string;
   /** Standard base64-encoded PDF bytes. */
   pdf_base64: string;
+  /** Optional base64-encoded QR PNG returned by the backend. */
+  qr_image_base64?: string;
 }
 
 /** `GET /api/v1/health` response. */
@@ -161,6 +163,7 @@ export interface ForensicReport {
   summary: string;
   disclaimer: string;
   checks_performed: string[];
+  ocr_status?: string | null;
 }
 
 export interface UnifiedFinding {

@@ -9,21 +9,23 @@ import { cn, formatFieldLabel, humanizeToken } from "@/lib/utils";
 export function DiscrepancyList({
   discrepancies,
 }: {
-  discrepancies: Discrepancy[];
+  discrepancies?: Discrepancy[] | null;
 }) {
+  const safeDiscrepancies = Array.isArray(discrepancies) ? discrepancies : [];
+
   return (
     <Card>
       <CardHeader
         title="Discrepancies"
         description="Backend findings that explain why the document may require review."
         action={
-          <Badge variant={discrepancies.length > 0 ? "danger" : "success"}>
-            {discrepancies.length}
+          <Badge variant={safeDiscrepancies.length > 0 ? "danger" : "success"}>
+            {safeDiscrepancies.length}
           </Badge>
         }
       />
       <CardContent>
-        {discrepancies.length === 0 ? (
+        {safeDiscrepancies.length === 0 ? (
           <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <CircleCheck
               className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
@@ -35,7 +37,7 @@ export function DiscrepancyList({
           </div>
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
-            {discrepancies.map((discrepancy, index) => {
+            {safeDiscrepancies.map((discrepancy, index) => {
               const tone = severityTone(discrepancy.severity);
 
               return (

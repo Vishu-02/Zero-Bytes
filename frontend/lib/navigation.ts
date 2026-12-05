@@ -2,6 +2,7 @@ import {
   FilePlus2,
   History,
   LayoutDashboard,
+  LayoutTemplate,
   ScanSearch,
   Settings,
   type LucideIcon,
@@ -27,6 +28,13 @@ export const NAV_ITEMS: NavItem[] = [
     group: "Workspace",
     icon: LayoutDashboard,
     exact: true,
+  },
+  {
+    href: "/console/templates",
+    label: "Certificate Templates",
+    group: "Workspace",
+    icon: LayoutTemplate,
+    roles: ["issuer"],
   },
   {
     href: "/console/issue",

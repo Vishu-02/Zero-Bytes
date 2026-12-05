@@ -64,11 +64,15 @@ export function ResultsView() {
   }
 
   const meta = stored ? overallStatusMeta(stored.result.overall_status) : null;
-  const comparisons = stored?.result.field_comparisons ?? [];
-  const discrepancyFields =
-    stored?.result.discrepancies
-      .map((discrepancy) => discrepancy.field)
-      .filter((field): field is string => Boolean(field)) ?? [];
+  const comparisons = Array.isArray(stored?.result.field_comparisons)
+    ? stored.result.field_comparisons
+    : [];
+  const discrepancies = Array.isArray(stored?.result.discrepancies)
+    ? stored.result.discrepancies
+    : [];
+  const discrepancyFields = discrepancies
+    .map((discrepancy) => discrepancy.field)
+    .filter((field): field is string => Boolean(field));
 
   return (
     <div className="space-y-6">
@@ -165,7 +169,7 @@ export function ResultsView() {
 
           <FieldComparisonTable comparisons={comparisons} />
 
-          <DiscrepancyList discrepancies={stored.result.discrepancies} />
+          <DiscrepancyList discrepancies={discrepancies} />
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)]">
             <ForensicReportCard report={stored.result.forensic_report} />

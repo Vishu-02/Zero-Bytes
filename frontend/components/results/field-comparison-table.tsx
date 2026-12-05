@@ -8,10 +8,11 @@ import { cn, formatFieldLabel, formatPercent } from "@/lib/utils";
 export function FieldComparisonTable({
   comparisons,
 }: {
-  comparisons: FieldComparison[];
+  comparisons?: FieldComparison[] | null;
 }) {
-  const matched = comparisons.filter((comparison) => comparison.match).length;
-  const mismatched = comparisons.length - matched;
+  const safeComparisons = Array.isArray(comparisons) ? comparisons : [];
+  const matched = safeComparisons.filter((comparison) => comparison.match).length;
+  const mismatched = safeComparisons.length - matched;
 
   return (
     <Card className="overflow-hidden">
@@ -19,17 +20,17 @@ export function FieldComparisonTable({
         title="Visible content comparison"
         description="Signed payload values compared against text extracted from the uploaded document. Scores are reported by the backend."
         action={
-          comparisons.length === 0 ? (
+          safeComparisons.length === 0 ? (
             <Badge variant="neutral">No comparisons</Badge>
           ) : (
             <Badge variant={mismatched === 0 ? "success" : "danger"}>
-              {matched}/{comparisons.length} match
+              {matched}/{safeComparisons.length} match
             </Badge>
           )
         }
       />
       <CardContent className="p-0">
-        {comparisons.length === 0 ? (
+        {safeComparisons.length === 0 ? (
           <div className="border-t border-border px-5 py-8">
             <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-2/40 p-4">
               <ScanText
@@ -73,7 +74,7 @@ export function FieldComparisonTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {comparisons.map((comparison, index) => (
+                {safeComparisons.map((comparison, index) => (
                   <tr
                     key={`${comparison.field}-${index}`}
                     className={cn(

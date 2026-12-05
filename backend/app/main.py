@@ -19,6 +19,7 @@ from app.api.document_pdf_forensics import router as document_pdf_forensics_rout
 from app.api.document_upload import router as document_upload_router
 from app.api.document_visual_forensics import router as document_visual_forensics_router
 from app.api.forensic_report import router as forensic_report_router
+from app.api.v1.qr import router as qr_router
 from app.auth.supabase_auth_service import AuthServiceError
 from app.crypto.ed25519_service import ensure_signing_keypair, get_active_key_id
 from app.schemas.document import ErrorDetail, ErrorResponse
@@ -45,7 +46,9 @@ def create_app() -> FastAPI:
         openapi_url=None if is_prod else "/openapi.json",
     )
 
-    cors_raw = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+    cors_raw = os.getenv(
+        "CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    )
     cors_origins = [origin.strip() for origin in cors_raw.split(",") if origin.strip()]
     app.add_middleware(
         CORSMiddleware,
@@ -150,6 +153,7 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(certificates_router)
+    app.include_router(qr_router, prefix="/api/v1")
     app.include_router(document_upload_router)
     app.include_router(document_comparison_router)
     app.include_router(document_codes_router)
