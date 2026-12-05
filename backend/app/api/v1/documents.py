@@ -3,16 +3,19 @@
 import base64
 import uuid
 from datetime import date
+from pathlib import Path
 
-from fastapi import APIRouter
+import fitz
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.crypto.key_manager import KeyManager
 from app.crypto.signatures import sign_certificate_payload
 from app.issuance.pdf_generator import generate_certificate_pdf
+from app.qr.decoder import decode_and_verify_qr
 from app.qr.generator import generate_qr_code
 from app.qr.schemas import SignedCertificateEnvelope
-from app.schemas.certificate import CertificatePayload
+from app.schemas.certificate import CertificatePayload, VerificationResponse
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
@@ -148,3 +151,86 @@ async def issue_document_endpoint(payload: FrontendIssueRequest) -> dict:
         "qr_image_base64": qr_b64,
         "qr_payload": envelope_json,
     }
+
+
+_ALLOWED_VERIFY_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
+_MAX_VERIFY_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+@router.post(
+    "/verify",
+    response_model=VerificationResponse,
+    summary="Verify an uploaded certificate PDF or image via QR + Ed25519 signature",
+)
+async def verify_document_endpoint(
+    file: UploadFile = File(...),
+) -> VerificationResponse:
+    """Extract QR from an uploaded PDF/image and verify its Ed25519 signature."""
+    filename = file.filename or ""
+    ext = Path(filename).suffix.lower()
+    if ext not in _ALLOWED_VERIFY_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file type. Allowed extensions: .pdf, .png, .jpg, .jpeg",
+        )
+
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(file_bytes) > _MAX_VERIFY_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Uploaded file exceeds the 10 MB size limit.",
+        )
+
+    key_manager = get_key_manager()
+
+    if ext == ".pdf":
+        try:
+            doc = fitz.open(stream=file_bytes, filetype="pdf")
+        except Exception as exc:
+            raise HTTPException(
+                status_code=400, detail="Invalid or corrupted PDF file."
+            ) from exc
+
+        try:
+            if doc.page_count == 0:
+                return VerificationResponse(
+                    signature_valid=False,
+                    verification_message="Uploaded PDF has no pages.",
+                )
+            last_result = None
+            for page in doc:
+                pix = page.get_pixmap(dpi=200)
+                page_png = pix.tobytes("png")
+                result = decode_and_verify_qr(page_png, key_manager)
+                last_result = result
+                if result.decoded:
+                    return VerificationResponse(
+                        document_id=result.document_id,
+                        signature_valid=result.signature_valid,
+                        document_data_match=None,
+                        ocr_match=None,
+                        discrepancies=[],
+                        verification_message=result.verification_message,
+                    )
+            return VerificationResponse(
+                signature_valid=False,
+                verification_message=(
+                    last_result.verification_message
+                    if last_result
+                    else "No QR code found in the uploaded PDF."
+                ),
+            )
+        finally:
+            doc.close()
+
+    result = decode_and_verify_qr(file_bytes, key_manager)
+    return VerificationResponse(
+        document_id=result.document_id,
+        signature_valid=result.signature_valid,
+        document_data_match=None,
+        ocr_match=None,
+        discrepancies=[],
+        verification_message=result.verification_message,
+    )
