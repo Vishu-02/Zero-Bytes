@@ -53,7 +53,10 @@ def get_supabase_url() -> str:
 
 def get_supabase_service_role_key() -> str:
     load_project_env()
-    return os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    return (
+        os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        or os.getenv("SUPABASE_SECRET_KEY", "").strip()
+    )
 
 
 def get_storage_bucket() -> str:

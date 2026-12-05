@@ -10,6 +10,7 @@ import {
   QrCode,
 } from "lucide-react";
 
+import { RoleRouteGuard } from "@/components/auth/role-guard";
 import { DocumentUploader } from "@/components/verify/document-uploader";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -52,14 +53,15 @@ const pipeline = [
 
 export default function VerifyDocumentPage() {
   return (
-    <div className="space-y-6">
+    <RoleRouteGuard allowedRole="verifier">
+      <div className="space-y-6">
       <PageHeader
         eyebrow="Verification"
         title="Verify a document"
         description="Upload a certificate PDF or image. DocuProof checks the embedded QR signature and independently compares the signed payload with the visible document content."
         actions={
           <Link
-            href="/verify/results"
+            href="/console/verify/results"
             className={buttonVariants({ variant: "secondary", size: "md" })}
           >
             <FileCheck2 className="h-4 w-4" aria-hidden="true" />
@@ -168,5 +170,6 @@ export default function VerifyDocumentPage() {
         </aside>
       </div>
     </div>
+    </RoleRouteGuard>
   );
 }

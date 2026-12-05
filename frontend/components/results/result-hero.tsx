@@ -1,12 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Eye,
   FileCheck2,
+  HelpCircle,
   KeyRound,
   QrCode,
   ScanText,
   ShieldAlert,
   ShieldCheck,
-  ShieldX,
   TriangleAlert,
 } from "lucide-react";
 
@@ -37,9 +38,9 @@ import {
 const OVERALL_STATUS_ICONS: Record<OverallStatus, LucideIcon> = {
   verified: ShieldCheck,
   discrepancy_detected: ShieldAlert,
-  signature_invalid: ShieldX,
-  qr_unreadable: QrCode,
-  visual_anomaly_review: ShieldAlert,
+  signature_invalid: ShieldAlert,
+  qr_unreadable: HelpCircle,
+  visual_anomaly_review: Eye,
 };
 
 export function ResultHero({ stored }: { stored: StoredVerification }) {
@@ -75,7 +76,9 @@ export function ResultHero({ stored }: { stored: StoredVerification }) {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+              <StatusBadge tone={meta.tone} icon={meta.icon}>
+                {meta.reason ? `${meta.label} · ${meta.reason}` : meta.label}
+              </StatusBadge>
               <Badge variant="neutral">Session result</Badge>
             </div>
             <h2 className="mt-2 text-balance text-xl font-semibold tracking-tight text-foreground sm:text-2xl">

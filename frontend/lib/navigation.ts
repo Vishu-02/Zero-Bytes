@@ -7,45 +7,63 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { UserRole } from "@/lib/contracts";
+
+export type NavGroup = "Workspace" | "Admin";
+
 export interface NavItem {
   href: string;
   label: string;
-  description: string;
+  group: NavGroup;
   icon: LucideIcon;
   exact?: boolean;
+  roles?: UserRole[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    href: "/",
+    href: "/console",
     label: "Dashboard",
-    description: "Trust operations overview",
+    group: "Workspace",
     icon: LayoutDashboard,
     exact: true,
   },
   {
-    href: "/issue",
+    href: "/console/issue",
     label: "Issue Certificate",
-    description: "Sign a new document",
+    group: "Workspace",
     icon: FilePlus2,
+    roles: ["issuer"],
   },
   {
-    href: "/verify",
+    href: "/console/verify",
     label: "Verify Document",
-    description: "Upload and inspect",
+    group: "Workspace",
     icon: ScanSearch,
+    roles: ["verifier"],
   },
   {
-    href: "/history",
+    href: "/console/history",
     label: "Verification History",
-    description: "Review demo audit records",
+    group: "Workspace",
     icon: History,
   },
   {
-    href: "/settings",
+    href: "/console/settings",
     label: "Settings",
-    description: "Workspace and session",
+    group: "Admin",
     icon: Settings,
+  },
+];
+
+export const NAV_GROUPS: { group: NavGroup; items: NavItem[] }[] = [
+  {
+    group: "Workspace",
+    items: NAV_ITEMS.filter((item) => item.group === "Workspace"),
+  },
+  {
+    group: "Admin",
+    items: NAV_ITEMS.filter((item) => item.group === "Admin"),
   },
 ];
 

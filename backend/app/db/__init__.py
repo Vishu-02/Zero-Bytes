@@ -13,6 +13,7 @@ from app.db.models import (
     Issuer,
     SignatureMetadata,
     TrustedPublicKey,
+    UserProfile,
     VerificationDiscrepancy,
     VerificationRecord,
 )
@@ -33,6 +34,7 @@ __all__ = [
     "Issuer",
     "SignatureMetadata",
     "TrustedPublicKey",
+    "UserProfile",
     "VerificationDiscrepancy",
     "VerificationRecord",
     "check_database_connection",

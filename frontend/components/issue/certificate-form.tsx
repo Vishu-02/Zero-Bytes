@@ -45,7 +45,7 @@ const EMPTY_VALUES: IssueCertificateFormValues = {
 };
 
 const SAMPLE_VALUES: IssueCertificateFormValues = {
-  recipient_name: "Aarav Sharma",
+  recipient_name: "Priya Nair",
   student_id: "STU-2026-1042",
   institution_name: "Zero-Bytes Institute of Technology",
   program_name: "B.Tech Computer Science",
@@ -145,7 +145,7 @@ export function CertificateForm() {
                 >
                   <Input
                     id="recipient_name"
-                    placeholder="e.g. Aarav Sharma"
+                    placeholder="e.g. Priya Nair"
                     autoComplete="name"
                     aria-invalid={Boolean(errors.recipient_name)}
                     aria-describedby={

@@ -217,3 +217,43 @@ export interface ApiErrorResponse {
   };
   request_id?: string;
 }
+
+export type UserRole = "issuer" | "verifier";
+
+export interface AuthUserProfile {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  institution_id?: string | null;
+  institution_name?: string | null;
+  is_active: boolean;
+  created_at?: string | null;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+  remember_me?: boolean;
+  requested_role?: UserRole;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  refresh_token?: string | null;
+  token_type: string;
+  expires_in?: number | null;
+  expires_at?: number | null;
+  remember_me: boolean;
+  user: AuthUserProfile;
+}
+
+export interface RegisterVerifierRequest {
+  email: string;
+  password: string;
+  full_name: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}

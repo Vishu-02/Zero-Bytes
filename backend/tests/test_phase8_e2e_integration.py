@@ -17,7 +17,9 @@ from barcode.writer import ImageWriter
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
 
+from app.auth.dependencies import get_current_user
 from app.main import create_app
+from app.schemas.auth import AuthUserProfile, UserRole
 
 
 @pytest.fixture()
@@ -26,7 +28,32 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("UPLOAD_STORAGE_DIR", str(tmp_path / "uploads"))
     monkeypatch.setenv("ED25519_PRIVATE_KEY_PATH", str(tmp_path / "keys" / "priv.pem"))
     monkeypatch.setenv("ED25519_PUBLIC_KEYS_DIR", str(tmp_path / "keys" / "public"))
-    return TestClient(create_app())
+    app = create_app()
+    role_holder = {"role": UserRole.ISSUER}
+
+    def _override_user() -> AuthUserProfile:
+        return AuthUserProfile(
+            id="phase8-test-user",
+            email="phase8@docuproof.test",
+            full_name="Phase 8 Test User",
+            role=role_holder["role"],
+            institution_id="demo-university",
+        )
+
+    app.dependency_overrides[get_current_user] = _override_user
+    test_client = TestClient(app)
+
+    # Switch role automatically based on endpoint so existing Phase 8 E2E tests exercise both flows
+    orig_post = test_client.post
+
+    def _role_aware_post(url: str, *args: Any, **kwargs: Any) -> Any:
+        role_holder["role"] = (
+            UserRole.VERIFIER if url.startswith("/api/v1/documents/verify") else UserRole.ISSUER
+        )
+        return orig_post(url, *args, **kwargs)
+
+    test_client.post = _role_aware_post  # type: ignore[method-assign]
+    return test_client
 
 
 def _issue_sample(client: TestClient, *, cert_id: str | None = None) -> tuple[dict[str, Any], bytes]:

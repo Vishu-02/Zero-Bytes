@@ -10,12 +10,25 @@ import logging
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, File, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi.responses import Response
 from PIL import Image
+from sqlalchemy.orm import Session
 
+from app.auth import require_roles
 from app.crypto.ed25519_service import verify_signed_envelope
+from app.db import (
+    IssuedDocument,
+    Issuer,
+    SignatureMetadata,
+    TrustedPublicKey,
+    VerificationDiscrepancy,
+    VerificationRecord,
+    get_db,
+)
 from app.document_processing import DocumentType, process_image_bytes, process_pdf_bytes
 from app.issuance.certificate_service import IssuedCertificateStore, issue_signed_certificate
+from app.schemas.auth import AuthUserProfile, UserRole
 from app.schemas.certificates import (
     AnnotatedPreview,
     CanonicalCertificatePayload,
@@ -159,9 +172,185 @@ def _compare_signed_fields_against_visible_text(
     status_code=status.HTTP_201_CREATED,
     summary="Issue a cryptographically signed Ed25519 PDF certificate with embedded QR",
 )
-async def issue_document(request: IssueCertificateRequest) -> IssueCertificateResponse:
+async def issue_document(
+    request: IssueCertificateRequest,
+    current_user: AuthUserProfile = Depends(require_roles(UserRole.ISSUER)),
+    db: Session = Depends(get_db),
+) -> IssueCertificateResponse:
     """Create canonical payload, sign with Ed25519, embed QR, store trusted record, and return PDF."""
-    return issue_signed_certificate(request)
+    response = issue_signed_certificate(request)
+
+    # Best-effort persistence to relational DB (PostgreSQL / SQLite) when tables are migrated
+    try:
+        issuer_id = current_user.institution_id or response.canonical_payload.issuer_id
+        issuer = db.get(Issuer, issuer_id)
+        if issuer is None:
+            issuer = Issuer(
+                issuer_id=issuer_id,
+                name=response.canonical_payload.institution_name,
+            )
+            db.add(issuer)
+            db.flush()
+
+        pub_key = db.get(TrustedPublicKey, response.key_id)
+        if pub_key is None:
+            pub_key = TrustedPublicKey(
+                key_id=response.key_id,
+                issuer_id=issuer_id,
+                algorithm=response.algorithm,
+                public_key_pem="managed-by-backend-key-registry",
+                fingerprint_sha256="0" * 64,
+            )
+            db.add(pub_key)
+            db.flush()
+
+        payload_dict = response.canonical_payload.model_dump()
+        canonical_json = json.dumps(payload_dict, sort_keys=True, separators=(",", ":"))
+        doc_row = IssuedDocument(
+            id=f"doc_{uuid.uuid4().hex[:12]}",
+            certificate_id=response.certificate_id,
+            issuer_id=issuer_id,
+            recipient_name=response.canonical_payload.recipient_name,
+            student_id=response.canonical_payload.student_id,
+            institution_name=response.canonical_payload.institution_name,
+            program_name=response.canonical_payload.program_name,
+            degree_or_credential=response.canonical_payload.degree_or_credential,
+            grade_or_score=response.canonical_payload.grade_or_score,
+            issue_date=response.canonical_payload.issue_date,
+            canonical_payload=payload_dict,
+            canonical_payload_json=canonical_json,
+            pdf_filename=response.pdf_filename,
+            pdf_sha256=compute_sha256(base64.b64decode(response.pdf_base64)),
+            file_size_bytes=len(base64.b64decode(response.pdf_base64)),
+        )
+        db.add(doc_row)
+        db.flush()
+        db.add(
+            SignatureMetadata(
+                document_id=doc_row.id,
+                certificate_id=response.certificate_id,
+                key_id=response.key_id,
+                algorithm=response.algorithm,
+                signature_b64url=response.signature,
+                payload_sha256=compute_sha256(canonical_json.encode("utf-8")),
+            )
+        )
+        db.flush()
+    except Exception as exc:
+        logger.debug("Skipping relational DB persistence for issued certificate: %s", exc)
+
+    return response
+
+
+@router.get(
+    "/issued",
+    status_code=status.HTTP_200_OK,
+    summary="List certificates issued by the authenticated issuer's institution",
+)
+async def list_issued_documents(
+    current_user: AuthUserProfile = Depends(require_roles(UserRole.ISSUER)),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    query = db.query(IssuedDocument).order_by(IssuedDocument.issued_at.desc())
+    if current_user.institution_id:
+        query = query.filter(IssuedDocument.issuer_id == current_user.institution_id)
+    rows = query.limit(100).all()
+    return {
+        "items": [
+            {
+                "id": row.id,
+                "certificate_id": row.certificate_id,
+                "recipient_name": row.recipient_name,
+                "student_id": row.student_id,
+                "institution_name": row.institution_name,
+                "program_name": row.program_name,
+                "degree_or_credential": row.degree_or_credential,
+                "grade_or_score": row.grade_or_score,
+                "issue_date": row.issue_date,
+                "pdf_filename": row.pdf_filename,
+                "issued_at": row.issued_at.isoformat(),
+            }
+            for row in rows
+        ]
+    }
+
+
+@router.get(
+    "/{certificate_id}/pdf",
+    status_code=status.HTTP_200_OK,
+    summary="Download issued certificate PDF (Issuer only)",
+)
+async def download_issued_pdf(
+    certificate_id: str,
+    current_user: AuthUserProfile = Depends(require_roles(UserRole.ISSUER)),
+) -> Response:
+    record = IssuedCertificateStore().get_by_certificate_id(certificate_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Issued certificate not found.")
+    try:
+        payload_data = json.loads(record.get("canonical_payload_json", "{}"))
+    except Exception:
+        payload_data = {}
+    record_issuer_id = payload_data.get("issuer_id")
+    if (
+        current_user.institution_id
+        and record_issuer_id
+        and record_issuer_id != current_user.institution_id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied: certificate belongs to another institution.",
+        )
+    doc_info = HashStore().get_by_document_id(record["document_id"])
+    if doc_info is None:
+        raise HTTPException(status_code=404, detail="Issued PDF file not found.")
+    from app.services.hash_service import get_upload_storage_dir
+
+    file_path = (get_upload_storage_dir() / doc_info.stored_filename).resolve()
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Issued PDF artifact missing on storage.")
+    return Response(
+        content=file_path.read_bytes(),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{doc_info.filename}"'},
+    )
+
+
+@router.get(
+    "/history",
+    status_code=status.HTTP_200_OK,
+    summary="List verification history scoped to the authenticated user's role",
+)
+async def list_verification_history(
+    current_user: AuthUserProfile = Depends(require_roles(UserRole.ISSUER, UserRole.VERIFIER)),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    query = db.query(VerificationRecord).order_by(VerificationRecord.created_at.desc())
+    if current_user.role == UserRole.VERIFIER:
+        query = query.filter(VerificationRecord.verified_by_user_id == current_user.id)
+    elif current_user.role == UserRole.ISSUER and current_user.institution_id:
+        query = query.join(
+            IssuedDocument,
+            VerificationRecord.issued_document_id == IssuedDocument.id,
+        ).filter(IssuedDocument.issuer_id == current_user.institution_id)
+
+    rows = query.limit(100).all()
+    return {
+        "items": [
+            {
+                "verification_id": row.verification_id,
+                "certificate_id": row.certificate_id,
+                "submitted_filename": row.submitted_filename,
+                "overall_status": row.overall_status,
+                "qr_status": row.qr_status,
+                "signature_status": row.signature_status,
+                "signature_valid": row.signature_valid,
+                "verdict_label": row.verdict_label,
+                "created_at": row.created_at.isoformat(),
+            }
+            for row in rows
+        ]
+    }
 
 
 @router.post(
@@ -176,6 +365,8 @@ async def verify_document(
         default=None,
         description="Optional certificate_id override to resolve trusted reference record.",
     ),
+    current_user: AuthUserProfile = Depends(require_roles(UserRole.VERIFIER)),
+    db: Session = Depends(get_db),
 ) -> VerifyDocumentResponse:
     """End-to-end certificate verification combining cryptography and Phase 1–7 forensics."""
     data = await file.read()
@@ -415,7 +606,7 @@ async def verify_document(
             "certificate fields match visible document content."
         )
 
-    return VerifyDocumentResponse(
+    response = VerifyDocumentResponse(
         verification_id=verification_id,
         overall_status=overall_status,
         qr_check=qr_check,
@@ -436,3 +627,53 @@ async def verify_document(
         ),
         combined_forensics=combined_report,
     )
+
+    try:
+        issued_doc = (
+            db.query(IssuedDocument)
+            .filter(IssuedDocument.certificate_id == signed_payload.certificate_id)
+            .first()
+        )
+        ver_row = VerificationRecord(
+            verification_id=verification_id,
+            issued_document_id=issued_doc.id if issued_doc else None,
+            certificate_id=signed_payload.certificate_id,
+            submitted_filename=validated.sanitized_filename,
+            submitted_file_type=validated.file_type.value,
+            submitted_sha256=sha256_hex,
+            submitted_size_bytes=validated.file_size_bytes,
+            overall_status=overall_status.value,
+            qr_status=qr_check.status.value,
+            signature_status=sig_check.status.value,
+            signature_valid=sig_check.signature_valid,
+            key_id=sig_check.key_id,
+            risk_score=combined_report.risk_assessment.risk_score if combined_report else None,
+            risk_classification=(
+                combined_report.risk_assessment.risk_classification.value
+                if combined_report
+                else None
+            ),
+            verdict_label=verdict_label,
+            summary=summary,
+            field_comparisons=[fc.model_dump() for fc in field_comparisons],
+            checks_performed=checks_performed,
+            verified_by_user_id=current_user.id,
+        )
+        db.add(ver_row)
+        db.flush()
+        for d in discrepancies:
+            db.add(
+                VerificationDiscrepancy(
+                    verification_id=verification_id,
+                    code=d.code,
+                    severity=d.severity,
+                    field_name=d.field,
+                    description=d.description,
+                    bounding_box=d.bounding_box.model_dump() if d.bounding_box else None,
+                )
+            )
+        db.flush()
+    except Exception as exc:
+        logger.debug("Skipping relational DB persistence for verification: %s", exc)
+
+    return response

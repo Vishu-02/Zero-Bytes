@@ -101,7 +101,7 @@ export function ResultsView() {
               </Button>
             ) : null}
             <Link
-              href="/verify"
+              href="/console/verify"
               className={buttonVariants({ variant: "primary", size: "md" })}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function ResultsView() {
             description="Upload a certificate on the Verify Document page. This report is populated only when the backend returns a real verification response — no mock outcomes are displayed."
             action={
               <Link
-                href="/verify"
+                href="/console/verify"
                 className={buttonVariants({ variant: "primary", size: "md" })}
               >
                 Verify a document
@@ -201,7 +201,7 @@ function ResultInterpretation({ stored }: { stored: StoredVerification }) {
         title="Signed payload is authentic — visible content diverges"
         action={
           <Link
-            href="/verify"
+            href="/console/verify"
             className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             Verify another

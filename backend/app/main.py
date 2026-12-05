@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.auth import router as auth_router
 from app.api.certificates import router as certificates_router
 from app.api.document_codes import router as document_codes_router
 from app.api.document_comparison import router as document_comparison_router
@@ -18,6 +19,7 @@ from app.api.document_pdf_forensics import router as document_pdf_forensics_rout
 from app.api.document_upload import router as document_upload_router
 from app.api.document_visual_forensics import router as document_visual_forensics_router
 from app.api.forensic_report import router as forensic_report_router
+from app.auth.supabase_auth_service import AuthServiceError
 from app.crypto.ed25519_service import ensure_signing_keypair, get_active_key_id
 from app.schemas.document import ErrorDetail, ErrorResponse
 from app.services.file_validator import UploadValidationError
@@ -31,10 +33,16 @@ def _new_request_id() -> str:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
+    app_env = os.getenv("APP_ENV", "development").strip().lower()
+    is_prod = app_env == "production"
+
     app = FastAPI(
         title="DocuProof / ZeroBytes Backend",
         version="0.2.0",
         description="Document upload, SHA-256 integrity registry, and metadata extraction API.",
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
     )
 
     cors_raw = os.getenv("CORS_ORIGINS", "http://localhost:3000")
@@ -46,6 +54,21 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.exception_handler(AuthServiceError)
+    async def handle_auth_service_error(
+        _request: Request,
+        exc: AuthServiceError,
+    ) -> JSONResponse:
+        body = ErrorResponse(
+            error=ErrorDetail(
+                code=exc.code,
+                message=exc.message,
+                details={},
+            ),
+            request_id=_new_request_id(),
+        )
+        return JSONResponse(status_code=exc.status_code, content=body.model_dump())
 
     @app.exception_handler(UploadValidationError)
     async def handle_upload_validation_error(
@@ -125,6 +148,7 @@ def create_app() -> FastAPI:
             },
         }
 
+    app.include_router(auth_router)
     app.include_router(certificates_router)
     app.include_router(document_upload_router)
     app.include_router(document_comparison_router)

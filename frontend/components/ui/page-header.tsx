@@ -26,14 +26,14 @@ export function PageHeader({
     >
       <div className="min-w-0 space-y-2">
         {eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/90">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-balance text-[28px] font-semibold leading-[36px] tracking-tight text-foreground">
           {title}
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="max-w-2xl text-[15px] leading-6 text-muted">
           {description}
         </p>
         {meta ? <div className="pt-1">{meta}</div> : null}

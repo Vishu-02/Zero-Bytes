@@ -1,115 +1,83 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  FilePlus2,
-  Files,
-  ScanSearch,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
 
-import { ActivityTable } from "@/components/dashboard/activity-table";
-import { ApiStatusCard } from "@/components/dashboard/api-status-card";
-import { QuickActions } from "@/components/dashboard/quick-actions";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { VerificationOverview } from "@/components/dashboard/verification-overview";
-import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { PageHeader } from "@/components/ui/page-header";
-import { DASHBOARD_DEMO_TOTALS } from "@/lib/mock-dashboard";
+import { FaqSection } from "@/components/landing/faq-section";
+import { FinalCta } from "@/components/landing/final-cta";
+import { Hero } from "@/components/landing/hero";
+import { LandingFooter } from "@/components/landing/landing-footer";
+import { LandingNav } from "@/components/landing/landing-nav";
+import { RevealObserver } from "@/components/landing/reveal-observer";
+import {
+  AudiencesSection,
+  HowItWorksSection,
+  ProblemSection,
+} from "@/components/landing/sections";
+import { SecuritySection } from "@/components/landing/security-section";
+import { TamperDemo } from "@/components/landing/tamper-demo";
+import { UseCasesSection } from "@/components/landing/use-cases";
+import { a11y, site } from "@/content/landing";
 
 export const metadata: Metadata = {
-  title: { absolute: "Dashboard · DocuProof" },
+  alternates: { canonical: "/" },
 };
 
-const numberFormatter = new Intl.NumberFormat("en-US");
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: site.team,
+      url: site.githubUrl,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: site.name,
+      description: site.description,
+      applicationCategory: "SecurityApplication",
+      operatingSystem: "Web",
+      url: site.siteUrl,
+      publisher: { "@type": "Organization", name: site.team },
+      featureList: [
+        "Ed25519-signed certificate issuance",
+        "QR seal verification",
+        "SHA-256 manifest hashing",
+        "OCR field-level tamper detection",
+        "Revocation checks",
+      ],
+    },
+  ],
+};
 
-export default function DashboardPage() {
-  const totals = DASHBOARD_DEMO_TOTALS;
-  const percent = (value: number) =>
-    `${((value / totals.totalVerified) * 100).toFixed(1)}%`;
-
+export default function LandingPage() {
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Overview"
-        title="Verification dashboard"
-        description="Monitor document issuance and verification outcomes, review recent activity, and move quickly between trust workflows."
-        meta={
-          <Badge variant="warning" className="w-fit">
-            Demo workspace data
-          </Badge>
-        }
-        actions={
-          <>
-            <Link
-              href="/verify"
-              className={buttonVariants({ variant: "primary", size: "md" })}
-            >
-              <ScanSearch className="h-4 w-4" aria-hidden="true" />
-              Verify document
-            </Link>
-            <Link
-              href="/issue"
-              className={buttonVariants({ variant: "secondary", size: "md" })}
-            >
-              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-              Issue certificate
-            </Link>
-          </>
-        }
-      />
-
-      <Alert variant="info" title="Illustrative data is in use">
-        The proposed API contract does not yet define dashboard metrics,
-        verification-history, or user-account endpoints. Every metric and record
-        on this page is clearly labelled demo data. Backend health is live.
-      </Alert>
-
-      <section
-        aria-label="Document metrics"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+    <div className="landing min-h-screen bg-[var(--lp-bg)] text-[var(--lp-ink)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-cyan-300 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#04121a]"
       >
-        <StatCard
-          label="Total Documents Issued"
-          value={numberFormatter.format(totals.totalIssued)}
-          hint="Illustrative · all time"
-          icon={Files}
-          tone="brand"
-        />
-        <StatCard
-          label="Total Documents Verified"
-          value={numberFormatter.format(totals.totalVerified)}
-          hint="Illustrative · last 30 days"
-          icon={ScanSearch}
-          tone="info"
-        />
-        <StatCard
-          label="Authentic Documents"
-          value={numberFormatter.format(totals.authentic)}
-          hint={`${percent(totals.authentic)} of demo verifications`}
-          icon={ShieldCheck}
-          tone="success"
-        />
-        <StatCard
-          label="Suspicious Documents"
-          value={numberFormatter.format(totals.suspicious)}
-          hint={`${percent(totals.suspicious)} flagged for review`}
-          icon={ShieldAlert}
-          tone="danger"
-        />
-      </section>
+        {a11y.skipToContent}
+      </a>
 
-      <div className="grid gap-5 xl:grid-cols-3">
-        <VerificationOverview className="xl:col-span-2" />
-        <QuickActions />
-      </div>
+      <LandingNav />
 
-      <div className="grid gap-5 xl:grid-cols-3">
-        <ActivityTable className="xl:col-span-2" />
-        <ApiStatusCard />
-      </div>
+      <main id="main-content">
+        <Hero />
+        <TamperDemo />
+        <ProblemSection />
+        <HowItWorksSection />
+        <AudiencesSection />
+        <SecuritySection />
+        <UseCasesSection />
+        <FaqSection />
+        <FinalCta />
+      </main>
+
+      <LandingFooter />
+      <RevealObserver />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
     </div>
   );
 }

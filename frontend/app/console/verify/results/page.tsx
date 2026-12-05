@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { RoleRouteGuard } from "@/components/auth/role-guard";
 import { ResultsView } from "@/components/results/results-view";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function VerificationResultsPage() {
-  return <ResultsView />;
+  return (
+    <RoleRouteGuard allowedRole="verifier">
+      <ResultsView />
+    </RoleRouteGuard>
+  );
 }

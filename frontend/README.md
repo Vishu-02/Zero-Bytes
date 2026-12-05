@@ -58,14 +58,32 @@ The backend is not required for page navigation or form/upload UI interaction. A
 
 | Route | Page | Behaviour |
 |---|---|---|
-| `/` | Dashboard | Demo-labelled metrics, verification overview, recent activity, quick actions, live backend health |
-| `/issue` | Issue Certificate | Validated issuance form, loading/error/success states, PDF download |
-| `/verify` | Verify Document | Drag-and-drop upload, client pre-flight validation, progress/loading states |
-| `/verify/results` | Verification Results | Session result rendered from the real API response, or a clear empty state |
-| `/history` | Verification History | Demo-labelled audit ledger with search, status filter, expandable record details, and empty state |
-| `/settings` | Settings | Demo profile, live backend configuration, session-result controls, and integration readiness |
+| `/` | Landing | Marketing page: hero, live tamper demo, problem, how it works, audiences, security, use cases, FAQ, CTA, footer |
+| `/console` | Dashboard | Demo-labelled metrics, verification overview, recent activity, quick actions, live backend health |
+| `/console/issue` | Issue Certificate | Validated issuance form, loading/error/success states, PDF download |
+| `/console/verify` | Verify Document | Drag-and-drop upload, client pre-flight validation, progress/loading states |
+| `/console/verify/results` | Verification Results | Session result rendered from the real API response, or a clear empty state |
+| `/console/history` | Verification History | Demo-labelled audit ledger with search, status filter, expandable record details, and empty state |
+| `/console/settings` | Settings | Demo profile, live backend configuration, session-result controls, and integration readiness |
 
-The responsive sidebar and mobile navigation drawer expose all five primary destinations: Dashboard, Issue Certificate, Verify Document, Verification History, and Settings.
+The legacy console paths (`/issue`, `/verify`, `/history`, `/settings`) redirect to their `/console/*` equivalents via `next.config.ts`.
+
+The responsive sidebar and mobile navigation drawer expose all five primary console destinations: Dashboard, Issue Certificate, Verify Document, Verification History, and Settings.
+
+---
+
+## Landing page
+
+The marketing page at `/` is a server-rendered App Router page. All copy lives in one file so the product name and messaging can be changed in one place.
+
+- **Content:** `content/landing.ts` — every headline, bullet, FAQ answer, and footer link.
+- **Reusable components:** `components/landing/` — `Section`, `FeatureCard`, `StepCard`, `TamperDemo`, `FAQ`, plus hero, nav, footer, security diagram, and scroll-reveal observer.
+- **Fonts:** Inter (body) and JetBrains Mono (IDs, hashes, code) via `next/font`, self-hosted at build time.
+- **Theme:** `.landing` scoped CSS variables switch between light and dark; the nav has a persisted toggle, and `prefers-color-scheme` is respected by default.
+- **SEO:** `metadataBase`, Open Graph/Twitter cards, `robots.txt`, `sitemap.xml`, and a generated `opengraph-image.png` (1200×630) from `app/opengraph-image.tsx`.
+- **Performance:** No heavy client libraries. The only client components are the nav (mobile menu + theme), FAQ, tamper demo, theme toggle, and a single reveal observer. Scroll reveals use IntersectionObserver and are disabled under `prefers-reduced-motion`.
+
+See [`content/README.md`](content/README.md) for how to edit the copy and rename the product.
 
 ---
 
@@ -74,26 +92,36 @@ The responsive sidebar and mobile navigation drawer expose all five primary dest
 ```text
 frontend/
 ├── app/
-│   ├── layout.tsx              # Metadata, health provider, app shell
-│   ├── globals.css             # Tailwind theme, animations, print/reduced-motion rules
+│   ├── layout.tsx              # Root metadata, fonts, theme bootstrap
+│   ├── globals.css             # Tailwind theme, landing variables, animations, print/reduced-motion rules
 │   ├── icon.svg                # DocuProof favicon
-│   ├── page.tsx                # Dashboard
-│   ├── issue/page.tsx
-│   ├── history/page.tsx
-│   ├── settings/page.tsx
-│   └── verify/
-│       ├── page.tsx
-│       └── results/page.tsx
+│   ├── page.tsx                # Landing page
+│   ├── opengraph-image.tsx     # Generated OG image (1200×630)
+│   ├── twitter-image.tsx       # Re-exports the OG image for Twitter cards
+│   ├── robots.ts / sitemap.ts  # Crawl directives (console is noindexed)
+│   └── console/
+│       ├── layout.tsx          # Console shell (AppShell + providers), noindex
+│       ├── page.tsx            # Dashboard
+│       ├── issue/page.tsx
+│       ├── history/page.tsx
+│       ├── settings/page.tsx
+│       └── verify/
+│           ├── page.tsx
+│           └── results/page.tsx
 ├── components/
+│   ├── landing/                # Landing components (Section, FeatureCard, StepCard, TamperDemo, FAQ, …)
 │   ├── dashboard/              # Stat cards, verification overview, activity table, quick actions, API status
 │   ├── history/                # Searchable/filterable demo audit ledger
 │   ├── issue/                  # Contract-aligned form and issuance response
 │   ├── layout/                 # Responsive shell, sidebar, topbar, demo profile, brand
-│   ├── providers/              # Shared API health context
+│   ├── providers/              # Shared API health + demo-mode contexts
 │   ├── results/                # Hero, summary, comparisons, discrepancies, report
 │   ├── settings/               # Demo profile, backend, session, and readiness panels
 │   ├── ui/                     # Reusable primitives (button, card, field, alert, …)
 │   └── verify/                 # Uploader and verification loader
+├── content/
+│   ├── landing.ts              # All landing-page copy (single source of truth)
+│   └── README.md               # How to edit the landing copy
 ├── lib/
 │   ├── api.ts                  # All HTTP calls, error normalisation, timeouts
 │   ├── contracts.ts            # API request/response interfaces
@@ -101,7 +129,7 @@ frontend/
 │   ├── upload.ts               # Upload constants + client pre-flight checks
 │   ├── verification-store.ts   # Session-only result handoff
 │   ├── status.ts               # Status/enum presentation metadata
-│   ├── navigation.ts           # Route metadata
+│   ├── navigation.ts           # Console route metadata
 │   └── mock-dashboard.ts       # Clearly marked illustrative dashboard data
 └── README.md
 ```

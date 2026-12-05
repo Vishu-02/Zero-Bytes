@@ -15,22 +15,22 @@ const toneStyles: Record<
     value: "text-foreground",
   },
   info: {
-    icon: "border-sky-200 bg-sky-50 text-sky-600",
+    icon: "border-sky-200 bg-sky-50 text-sky-700",
     dot: "bg-sky-500",
     value: "text-foreground",
   },
   success: {
-    icon: "border-emerald-200 bg-emerald-50 text-emerald-600",
+    icon: "border-emerald-200 bg-emerald-50 text-emerald-700",
     dot: "bg-emerald-500",
     value: "text-foreground",
   },
   warning: {
-    icon: "border-amber-200 bg-amber-50 text-amber-600",
+    icon: "border-amber-200 bg-amber-50 text-amber-700",
     dot: "bg-amber-500",
     value: "text-foreground",
   },
   danger: {
-    icon: "border-rose-200 bg-rose-50 text-rose-600",
+    icon: "border-rose-200 bg-rose-50 text-rose-700",
     dot: "bg-rose-500",
     value: "text-foreground",
   },
@@ -56,14 +56,12 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden p-5 transition-colors hover:border-border-strong",
+        "relative overflow-hidden p-6 transition-colors hover:border-border-strong",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-2">
-          {label}
-        </p>
+        <p className="text-xs font-medium text-muted">{label}</p>
         <span
           className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
@@ -81,7 +79,7 @@ export function StatCard({
       >
         {value}
       </p>
-      <p className="mt-2 flex items-center gap-2 text-[11px] text-muted-2">
+      <p className="mt-2 flex items-center gap-2 text-xs text-muted tabular-nums">
         <span
           className={cn("h-1.5 w-1.5 rounded-full", styles.dot)}
           aria-hidden="true"

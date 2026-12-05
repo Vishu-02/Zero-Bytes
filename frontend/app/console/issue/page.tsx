@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { RoleRouteGuard } from "@/components/auth/role-guard";
 import { CertificateForm } from "@/components/issue/certificate-form";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -44,14 +45,15 @@ const pipeline = [
 
 export default function IssueCertificatePage() {
   return (
-    <div className="space-y-6">
+    <RoleRouteGuard allowedRole="issuer">
+      <div className="space-y-6">
       <PageHeader
         eyebrow="Issuance"
         title="Issue a signed certificate"
         description="Enter structured academic record data. The backend canonicalizes the payload, signs it with Ed25519, embeds the signed envelope in a QR code, and returns a downloadable PDF."
         actions={
           <Link
-            href="/verify"
+            href="/console/verify"
             className={buttonVariants({ variant: "secondary", size: "md" })}
           >
             <ScanSearch className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +124,7 @@ export default function IssueCertificatePage() {
             a successful issuance response, signature, or PDF.
             <div className="mt-3">
               <Link
-                href="/verify"
+                href="/console/verify"
                 className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 hover:text-amber-900"
               >
                 Go to verification
@@ -144,6 +146,7 @@ export default function IssueCertificatePage() {
         </aside>
       </div>
     </div>
+    </RoleRouteGuard>
   );
 }
 

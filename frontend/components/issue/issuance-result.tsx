@@ -172,7 +172,7 @@ export function IssuanceResult({
                 Download PDF
               </Button>
               <Link
-                href="/verify"
+                href="/console/verify"
                 className={buttonVariants({ variant: "secondary", size: "md" })}
               >
                 Verify this certificate

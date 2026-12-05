@@ -120,7 +120,7 @@ export function DocumentUploader() {
       });
 
       saveVerificationResult(response, file.name);
-      router.push("/verify/results");
+      router.push("/console/verify/results");
     } catch (error) {
       setApiError(
         error instanceof DocuProofApiError

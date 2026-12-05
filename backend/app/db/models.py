@@ -6,7 +6,17 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -39,6 +49,34 @@ class Issuer(Base):
         back_populates="issuer", cascade="all, delete-orphan"
     )
     issued_documents: Mapped[list["IssuedDocument"]] = relationship(back_populates="issuer")
+    user_profiles: Mapped[list["UserProfile"]] = relationship(back_populates="issuer")
+
+
+class UserProfile(Base):
+    """Trusted server-side user profile storing authoritative RBAC role (issuer/verifier)."""
+
+    __tablename__ = "user_profiles"
+    __table_args__ = (
+        CheckConstraint("role IN ('issuer', 'verifier')", name="ck_user_profiles_role"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    full_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    role: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    institution_id: Mapped[Optional[str]] = mapped_column(
+        String(64),
+        ForeignKey("issuers.issuer_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    issuer: Mapped[Optional["Issuer"]] = relationship(back_populates="user_profiles")
 
 
 class TrustedPublicKey(Base):
@@ -160,6 +198,12 @@ class VerificationRecord(Base):
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     field_comparisons: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
     checks_performed: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    verified_by_user_id: Mapped[Optional[str]] = mapped_column(
+        String(64),
+        ForeignKey("user_profiles.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     verified_by_node: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 

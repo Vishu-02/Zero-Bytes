@@ -1,10 +1,16 @@
 import axios, { type AxiosProgressEvent } from "axios";
 
+import { getStoredAccessToken } from "@/lib/auth-storage";
 import type {
   ApiErrorResponse,
+  AuthUserProfile,
+  ForgotPasswordRequest,
   HealthResponse,
   IssueCertificateRequest,
   IssueCertificateResponse,
+  LoginRequest,
+  LoginResponse,
+  RegisterVerifierRequest,
   VerifyDocumentResponse,
 } from "@/lib/contracts";
 
@@ -56,6 +62,14 @@ const http = axios.create({
   baseURL: API_BASE_URL,
   headers: { Accept: "application/json" },
   timeout: DEFAULT_TIMEOUT_MS,
+});
+
+http.interceptors.request.use((config) => {
+  const token = getStoredAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 function toDocuProofApiError(error: unknown): DocuProofApiError {
@@ -174,6 +188,64 @@ export async function verifyDocument(
         },
       },
     );
+    return data;
+  } catch (error) {
+    throw toDocuProofApiError(error);
+  }
+}
+
+/** `POST /api/v1/auth/login` */
+export async function loginWithPassword(
+  payload: LoginRequest,
+): Promise<LoginResponse> {
+  try {
+    const { data } = await http.post<LoginResponse>("/auth/login", payload);
+    return data;
+  } catch (error) {
+    throw toDocuProofApiError(error);
+  }
+}
+
+/** `POST /api/v1/auth/register` (Verifier self-signup only) */
+export async function registerVerifier(
+  payload: RegisterVerifierRequest,
+): Promise<AuthUserProfile> {
+  try {
+    const { data } = await http.post<AuthUserProfile>("/auth/register", payload);
+    return data;
+  } catch (error) {
+    throw toDocuProofApiError(error);
+  }
+}
+
+/** `POST /api/v1/auth/logout` */
+export async function logoutSession(): Promise<void> {
+  try {
+    await http.post("/auth/logout");
+  } catch {
+    // Session is still cleared client-side even if token already expired.
+  }
+}
+
+/** `POST /api/v1/auth/forgot-password` */
+export async function requestPasswordReset(
+  payload: ForgotPasswordRequest,
+): Promise<{ message: string }> {
+  try {
+    const { data } = await http.post<{ message: string }>(
+      "/auth/forgot-password",
+      payload,
+    );
+    return data;
+  } catch (error) {
+    throw toDocuProofApiError(error);
+  }
+}
+
+/** `GET /api/v1/auth/me` */
+export async function getCurrentUserProfile(): Promise<AuthUserProfile> {
+  try {
+    const { data } = await http.get<AuthUserProfile>("/auth/me");
     return data;
   } catch (error) {
     throw toDocuProofApiError(error);
