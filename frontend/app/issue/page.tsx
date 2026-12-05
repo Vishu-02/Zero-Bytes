@@ -123,7 +123,7 @@ export default function IssueCertificatePage() {
             <div className="mt-3">
               <Link
                 href="/verify"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-200 hover:text-amber-100"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 hover:text-amber-900"
               >
                 Go to verification
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />

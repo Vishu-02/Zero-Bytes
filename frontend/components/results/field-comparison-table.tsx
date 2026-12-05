@@ -78,7 +78,7 @@ export function FieldComparisonTable({
                     key={`${comparison.field}-${index}`}
                     className={cn(
                       "transition-colors hover:bg-surface-2/40",
-                      !comparison.match && "bg-rose-500/[0.035]",
+                      !comparison.match && "bg-rose-50/70",
                     )}
                   >
                     <th
@@ -87,7 +87,7 @@ export function FieldComparisonTable({
                     >
                       {!comparison.match ? (
                         <span
-                          className="absolute left-0 top-0 h-full w-0.5 bg-rose-400/70"
+                          className="absolute left-0 top-0 h-full w-0.5 bg-rose-500"
                           aria-hidden="true"
                         />
                       ) : null}

@@ -412,9 +412,9 @@ export function SuspiciousFieldsCard({
       </div>
       <div className="p-5 pt-0">
         {fields.length === 0 ? (
-          <div className="flex items-start gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.05] p-3">
+          <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
             <FileCheck2
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
             <p className="text-[11px] leading-relaxed text-muted">
@@ -459,7 +459,7 @@ export function PayloadCard({ result }: { result: VerifyDocumentResponse }) {
         ) : (
           <>
             {!signatureValid ? (
-              <p className="rounded-lg border border-amber-400/20 bg-amber-400/[0.05] p-2.5 text-[10px] leading-relaxed text-amber-200/90">
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[10px] leading-relaxed text-amber-800">
                 Signature did not verify. These values are shown for reference,
                 not trusted as authentic.
               </p>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ClipboardList,
   FilePlus2,
   Files,
   ScanSearch,
@@ -13,7 +12,7 @@ import { ActivityTable } from "@/components/dashboard/activity-table";
 import { ApiStatusCard } from "@/components/dashboard/api-status-card";
 import { QuickActions } from "@/components/dashboard/quick-actions";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { VolumeChart } from "@/components/dashboard/volume-chart";
+import { VerificationOverview } from "@/components/dashboard/verification-overview";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -36,10 +35,10 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="Overview"
         title="Verification dashboard"
-        description="Monitor document authenticity outcomes, review suspicious activity, and move quickly between issuance and verification."
+        description="Monitor document issuance and verification outcomes, review recent activity, and move quickly between trust workflows."
         meta={
           <Badge variant="warning" className="w-fit">
-            Demo metrics — live history API pending
+            Demo workspace data
           </Badge>
         }
         actions={
@@ -62,50 +61,48 @@ export default function DashboardPage() {
         }
       />
 
-      <Alert
-        variant="info"
-        title="Illustrative data is in use"
-        className="animate-fade-up"
-      >
-        The proposed API contract does not yet define a dashboard metrics or
-        verification-history endpoint. All figures and recent activity on this
-        page are clearly labelled demo data for UI development. Backend health
-        is live.
+      <Alert variant="info" title="Illustrative data is in use">
+        The proposed API contract does not yet define dashboard metrics,
+        verification-history, or user-account endpoints. Every metric and record
+        on this page is clearly labelled demo data. Backend health is live.
       </Alert>
 
-      <section aria-label="Verification summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section
+        aria-label="Document metrics"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         <StatCard
-          label="Total documents verified"
-          value={numberFormatter.format(totals.totalVerified)}
-          hint="Illustrative volume · last 7 days"
+          label="Total Documents Issued"
+          value={numberFormatter.format(totals.totalIssued)}
+          hint="Illustrative · all time"
           icon={Files}
           tone="brand"
         />
         <StatCard
-          label="Authentic documents"
+          label="Total Documents Verified"
+          value={numberFormatter.format(totals.totalVerified)}
+          hint="Illustrative · last 30 days"
+          icon={ScanSearch}
+          tone="info"
+        />
+        <StatCard
+          label="Authentic Documents"
           value={numberFormatter.format(totals.authentic)}
           hint={`${percent(totals.authentic)} of demo verifications`}
           icon={ShieldCheck}
           tone="success"
         />
         <StatCard
-          label="Suspicious documents"
+          label="Suspicious Documents"
           value={numberFormatter.format(totals.suspicious)}
           hint={`${percent(totals.suspicious)} flagged for review`}
           icon={ShieldAlert}
           tone="danger"
         />
-        <StatCard
-          label="Review queue"
-          value={numberFormatter.format(totals.reviewQueue)}
-          hint={`${percent(totals.reviewQueue)} awaiting manual review`}
-          icon={ClipboardList}
-          tone="warning"
-        />
       </section>
 
       <div className="grid gap-5 xl:grid-cols-3">
-        <VolumeChart className="xl:col-span-2" />
+        <VerificationOverview className="xl:col-span-2" />
         <QuickActions />
       </div>
 

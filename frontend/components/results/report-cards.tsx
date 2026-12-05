@@ -39,7 +39,7 @@ export function PreviewCard({
       />
       <CardContent>
         {preview?.image_base64 ? (
-          <div className="overflow-hidden rounded-xl border border-border bg-slate-200">
+          <div className="overflow-hidden rounded-xl border border-border bg-slate-100">
             {/* eslint-disable-next-line @next/next/no-img-element -- backend returns a base64 data URL, not an optimizable remote asset */}
             <img
               src={toDataUrl(preview.mime_type || "image/png", preview.image_base64)}
@@ -151,7 +151,7 @@ export function VisualAnomaliesCard({
         {anomalies.length === 0 ? (
           <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-2/40 p-4">
             <ScanEye
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
             <p className="text-sm leading-relaxed text-muted">
@@ -164,7 +164,7 @@ export function VisualAnomaliesCard({
             {anomalies.map((anomaly, index) => (
               <li
                 key={`${anomaly.code ?? "anomaly"}-${index}`}
-                className="rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-3.5"
+                className="rounded-xl border border-amber-200 bg-amber-50 p-3.5"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant="warning">

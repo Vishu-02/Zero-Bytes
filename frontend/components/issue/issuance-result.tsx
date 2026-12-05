@@ -45,12 +45,12 @@ export function IssuanceResult({
     <div aria-live="polite" className="animate-fade-up">
       <Card
         id="issuance-result"
-        className="scroll-mt-24 overflow-hidden border-emerald-400/25"
+        className="scroll-mt-24 overflow-hidden border-emerald-200"
       >
-        <div className="border-b border-emerald-400/15 bg-emerald-400/[0.05] p-5">
+        <div className="border-b border-emerald-200 bg-emerald-50 p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-100 text-emerald-700">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>

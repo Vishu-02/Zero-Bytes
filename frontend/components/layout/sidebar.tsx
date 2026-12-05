@@ -28,14 +28,14 @@ export function SidebarContent({
   return (
     <div className={cn("flex h-full flex-col", className)}>
       <div className="px-5 pb-6 pt-6">
-        <Brand />
+        <Brand variant="dark" />
       </div>
 
       <nav
         aria-label="Primary navigation"
         className="flex-1 overflow-y-auto px-3 pb-4"
       >
-        <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-2">
+        <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">
           Workspace
         </p>
         <ul className="mt-2 space-y-1">
@@ -50,18 +50,18 @@ export function SidebarContent({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+                    "group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60",
                     active
-                      ? "border-primary/25 bg-primary/[0.08] text-foreground"
-                      : "border-transparent text-muted hover:border-border hover:bg-surface-2 hover:text-foreground",
+                      ? "border-cyan-400/15 bg-cyan-400/[0.08] text-sidebar-foreground"
+                      : "border-transparent text-sidebar-muted hover:border-sidebar-border hover:bg-sidebar-2 hover:text-sidebar-foreground",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
                       active
-                        ? "border-primary/30 bg-primary/10 text-primary"
-                        : "border-border bg-surface-2/70 text-muted group-hover:text-foreground",
+                        ? "border-cyan-400/20 bg-cyan-400/10 text-cyan-300"
+                        : "border-sidebar-border bg-sidebar-2 text-sidebar-muted group-hover:text-sidebar-foreground",
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -70,13 +70,13 @@ export function SidebarContent({
                     <span className="block truncate text-sm font-medium">
                       {item.label}
                     </span>
-                    <span className="block truncate text-[11px] text-muted-2">
+                    <span className="block truncate text-[11px] text-sidebar-muted">
                       {item.description}
                     </span>
                   </span>
                   {active ? (
                     <ChevronRight
-                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      className="h-3.5 w-3.5 shrink-0 text-cyan-300"
                       aria-hidden="true"
                     />
                   ) : null}
@@ -86,17 +86,17 @@ export function SidebarContent({
           })}
         </ul>
 
-        <div className="mt-6 rounded-xl border border-border/80 bg-surface-2/40 p-3">
+        <div className="mt-6 rounded-xl border border-sidebar-border bg-white/[0.03] p-3">
           <div className="flex items-start gap-2.5">
             <LockKeyhole
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary/80"
+              className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300/80"
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-xs font-medium text-foreground">
+              <p className="text-xs font-medium text-sidebar-foreground">
                 Backend-held trust layer
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted-2">
+              <p className="mt-1 text-[11px] leading-relaxed text-sidebar-muted">
                 Ed25519 signing, QR decoding, OCR, and forensic comparison run
                 on the FastAPI backend — never in this browser bundle.
               </p>
@@ -105,7 +105,7 @@ export function SidebarContent({
         </div>
       </nav>
 
-      <div className="border-t border-border p-4">
+      <div className="border-t border-sidebar-border p-4">
         <ApiStatusPanel />
       </div>
     </div>
@@ -125,31 +125,35 @@ function ApiStatusPanel() {
         ? "Offline"
         : "Checking";
 
+  const badgeClass =
+    tone === "success"
+      ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
+      : tone === "danger"
+        ? "border-rose-400/20 bg-rose-400/10 text-rose-300"
+        : "border-sky-400/20 bg-sky-400/10 text-sky-300";
+
   return (
-    <div className="rounded-xl border border-border bg-surface-2/60 p-3">
+    <div className="rounded-xl border border-sidebar-border bg-white/[0.03] p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-2">
+        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-muted">
           <Server className="h-3.5 w-3.5" aria-hidden="true" />
           Backend
         </span>
-        <Badge variant={tone} className="px-2 py-0">
-          <StatusDot
-            tone={tone}
-            pulse={status === "loading" || isRefreshing}
-          />
+        <Badge variant={tone} className={badgeClass}>
+          <StatusDot tone={tone} pulse={status === "loading" || isRefreshing} />
           {label}
         </Badge>
       </div>
 
       <p
-        className="mt-2 truncate font-mono text-[10px] text-muted-2"
+        className="mt-2 truncate font-mono text-[10px] text-sidebar-muted"
         title={API_BASE_URL}
       >
         {truncateMiddle(API_BASE_URL, 38)}
       </p>
 
       <div className="mt-2.5 flex items-center justify-between gap-2">
-        <span className="text-[10px] text-muted-2">
+        <span className="text-[10px] text-sidebar-muted">
           {status === "online" && data
             ? `v${data.version} · GET /health`
             : "GET /health"}
@@ -158,7 +162,7 @@ function ApiStatusPanel() {
           type="button"
           onClick={() => void refresh()}
           disabled={isRefreshing}
-          className="rounded-md p-1 text-muted-2 transition-colors hover:bg-surface-3 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:opacity-50"
+          className="rounded-md p-1 text-sidebar-muted transition-colors hover:bg-sidebar-3 hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 disabled:opacity-50"
           aria-label="Refresh backend health"
           title="Refresh backend health"
         >
@@ -170,7 +174,7 @@ function ApiStatusPanel() {
       </div>
 
       {status === "offline" && error ? (
-        <p className="mt-2 line-clamp-2 text-[10px] leading-relaxed text-rose-300/90">
+        <p className="mt-2 line-clamp-2 text-[10px] leading-relaxed text-rose-300">
           {error}
         </p>
       ) : null}

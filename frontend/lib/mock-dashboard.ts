@@ -1,19 +1,20 @@
 import type { OverallStatus } from "@/lib/contracts";
 
 /**
- * ⚠️ ILLUSTRATIVE DEMO DATA — NOT VERIFICATION RESULTS.
+ * ⚠️ ILLUSTRATIVE DEMO DATA — NOT LIVE DOCUPROOF RECORDS.
  *
- * The proposed API contract does not include a dashboard metrics or history
- * endpoint. These values exist only so the dashboard UI can be developed and
- * reviewed. They must be replaced with a real aggregate/history API (or an
- * agreed persistence design) before the dashboard is presented as live data.
+ * The proposed API contract does not include dashboard metrics, verification
+ * history, or user-account endpoints. These values exist only so the Phase 2
+ * dashboard UI can be developed and reviewed. They must be replaced with real
+ * aggregate/history APIs before the dashboard is presented as live data.
  */
 
 export interface DashboardTotals {
+  totalIssued: number;
   totalVerified: number;
   authentic: number;
   suspicious: number;
-  reviewQueue: number;
+  failed: number;
 }
 
 export interface WeeklyVolumePoint {
@@ -23,17 +24,31 @@ export interface WeeklyVolumePoint {
 
 export interface DemoActivityItem {
   id: string;
-  fileName: string;
-  recipient: string;
-  submittedLabel: string;
+  documentId: string;
+  studentName: string;
+  documentType: string;
   status: OverallStatus;
+  dateLabel: string;
+  timeLabel: string;
+  fileName: string;
+  issuer: string;
+  verificationId: string;
+}
+
+export interface DemoUser {
+  name: string;
+  email: string;
+  initials: string;
+  role: string;
+  institution: string;
 }
 
 export const DASHBOARD_DEMO_TOTALS: DashboardTotals = {
+  totalIssued: 1_860,
   totalVerified: 1_284,
   authentic: 1_142,
   suspicious: 92,
-  reviewQueue: 50,
+  failed: 50,
 };
 
 export const DASHBOARD_DEMO_WEEKLY_VOLUME: WeeklyVolumePoint[] = [
@@ -49,47 +64,109 @@ export const DASHBOARD_DEMO_WEEKLY_VOLUME: WeeklyVolumePoint[] = [
 export const DASHBOARD_DEMO_ACTIVITY: DemoActivityItem[] = [
   {
     id: "DEMO-VER-1048",
-    fileName: "CERT-2026-8F3A1C.pdf",
-    recipient: "Aarav Sharma",
-    submittedLabel: "2 min ago",
+    documentId: "CERT-2026-8F3A1C",
+    studentName: "Aarav Sharma",
+    documentType: "Degree certificate",
     status: "verified",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "10:42",
+    fileName: "CERT-2026-8F3A1C.pdf",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1048",
   },
   {
     id: "DEMO-VER-1047",
-    fileName: "degree-scan-final.pdf",
-    recipient: "Meera Iyer",
-    submittedLabel: "11 min ago",
+    documentId: "CERT-2026-71D4B2",
+    studentName: "Meera Iyer",
+    documentType: "Academic transcript",
     status: "discrepancy_detected",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "10:31",
+    fileName: "degree-scan-final.pdf",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1047",
   },
   {
     id: "DEMO-VER-1046",
-    fileName: "transcript_2026.pdf",
-    recipient: "Rohan Nair",
-    submittedLabel: "26 min ago",
+    documentId: "CERT-2026-35A9E7",
+    studentName: "Rohan Nair",
+    documentType: "Degree certificate",
     status: "signature_invalid",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "10:16",
+    fileName: "rohan-nair-certificate.pdf",
+    issuer: "Unknown issuer",
+    verificationId: "ver_01JDEMO1046",
   },
   {
     id: "DEMO-VER-1045",
-    fileName: "certificate-copy.jpg",
-    recipient: "Sana Kapoor",
-    submittedLabel: "42 min ago",
+    documentId: "CERT-2026-9C62F0",
+    studentName: "Sana Kapoor",
+    documentType: "Diploma",
     status: "qr_unreadable",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "10:02",
+    fileName: "certificate-copy.jpg",
+    issuer: "Not decoded",
+    verificationId: "ver_01JDEMO1045",
   },
   {
     id: "DEMO-VER-1044",
-    fileName: "CERT-2026-4C11B9.pdf",
-    recipient: "Dev Patel",
-    submittedLabel: "1 hr ago",
+    documentId: "CERT-2026-4C11B9",
+    studentName: "Dev Patel",
+    documentType: "Degree certificate",
     status: "verified",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "09:47",
+    fileName: "CERT-2026-4C11B9.pdf",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1044",
   },
   {
     id: "DEMO-VER-1043",
-    fileName: "convocation-record.png",
-    recipient: "Ishaan Rao",
-    submittedLabel: "1 hr ago",
+    documentId: "CERT-2026-2E87D1",
+    studentName: "Ishaan Rao",
+    documentType: "Convocation record",
     status: "visual_anomaly_review",
+    dateLabel: "Dec 05, 2026",
+    timeLabel: "09:28",
+    fileName: "convocation-record.png",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1043",
+  },
+  {
+    id: "DEMO-VER-1042",
+    documentId: "CERT-2026-B80A34",
+    studentName: "Ananya Menon",
+    documentType: "Academic transcript",
+    status: "verified",
+    dateLabel: "Dec 04, 2026",
+    timeLabel: "17:52",
+    fileName: "ananya-menon-transcript.pdf",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1042",
+  },
+  {
+    id: "DEMO-VER-1041",
+    documentId: "CERT-2026-5F19C8",
+    studentName: "Kabir Shah",
+    documentType: "ID credential",
+    status: "discrepancy_detected",
+    dateLabel: "Dec 04, 2026",
+    timeLabel: "16:35",
+    fileName: "student-id-kabir.jpg",
+    issuer: "Zero-Bytes Institute of Technology",
+    verificationId: "ver_01JDEMO1041",
   },
 ];
 
+export const DEMO_USER: DemoUser = {
+  name: "Aarav Sharma",
+  email: "aarav.sharma@zero-bytes.demo",
+  initials: "AS",
+  role: "Institution administrator",
+  institution: "Zero-Bytes Institute of Technology",
+};
+
 export const DASHBOARD_DEMO_NOTE =
-  "Dashboard metrics and recent activity are clearly labelled demo data. The proposed API contract has no dashboard history endpoint yet.";
+  "Dashboard metrics, recent activity, and the demo profile are clearly labelled illustrative data. The proposed API contract has no dashboard, history, or account endpoint yet.";

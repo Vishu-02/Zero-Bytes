@@ -16,24 +16,24 @@ const styles: Record<
   { container: string; icon: string; title: string }
 > = {
   info: {
-    container: "border-sky-400/25 bg-sky-400/[0.07]",
-    icon: "text-sky-300",
-    title: "text-sky-100",
+    container: "border-sky-200 bg-sky-50",
+    icon: "text-sky-600",
+    title: "text-sky-900",
   },
   success: {
-    container: "border-emerald-400/25 bg-emerald-400/[0.07]",
-    icon: "text-emerald-300",
-    title: "text-emerald-100",
+    container: "border-emerald-200 bg-emerald-50",
+    icon: "text-emerald-600",
+    title: "text-emerald-900",
   },
   warning: {
-    container: "border-amber-400/25 bg-amber-400/[0.07]",
-    icon: "text-amber-300",
-    title: "text-amber-100",
+    container: "border-amber-200 bg-amber-50",
+    icon: "text-amber-600",
+    title: "text-amber-900",
   },
   error: {
-    container: "border-rose-400/25 bg-rose-400/[0.07]",
-    icon: "text-rose-300",
-    title: "text-rose-100",
+    container: "border-rose-200 bg-rose-50",
+    icon: "text-rose-600",
+    title: "text-rose-900",
   },
 };
 

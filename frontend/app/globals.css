@@ -1,18 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #060b18;
-  --color-foreground: #e8eefc;
-  --color-surface: #0a1327;
-  --color-surface-2: #0e1a31;
-  --color-surface-3: #132342;
-  --color-border: #1b2b49;
-  --color-border-strong: #2a4268;
-  --color-muted: #91a3c2;
-  --color-muted-2: #6d81a1;
-  --color-primary: #22d3ee;
-  --color-primary-strong: #06b6d4;
-  --color-primary-foreground: #03121a;
+  --color-background: #f5f7fb;
+  --color-foreground: #0f172a;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-muted: #475569;
+  --color-muted-2: #64748b;
+  --color-primary: #0e7490;
+  --color-primary-strong: #155e75;
+  --color-primary-foreground: #ffffff;
+
+  --color-sidebar: #0b1220;
+  --color-sidebar-2: #111c30;
+  --color-sidebar-3: #16233a;
+  --color-sidebar-border: #1e2b40;
+  --color-sidebar-foreground: #f1f5f9;
+  --color-sidebar-muted: #94a3b8;
 
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -21,8 +28,8 @@
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
 
-  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-shimmer: shimmer 1.8s linear infinite;
   --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
 }
@@ -30,7 +37,7 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -68,25 +75,13 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
 
   body {
     min-height: 100vh;
     background-color: var(--color-background);
-    background-image:
-      radial-gradient(
-        ellipse 80% 50% at 50% -20%,
-        rgba(34, 211, 238, 0.09),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 60% 40% at 100% 0%,
-        rgba(99, 102, 241, 0.07),
-        transparent 55%
-      );
-    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -94,13 +89,13 @@
   }
 
   ::selection {
-    background: rgba(34, 211, 238, 0.28);
-    color: #f8fdff;
+    background: rgba(14, 116, 144, 0.18);
+    color: #0f172a;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #263b5e transparent;
+    scrollbar-color: #cbd5e1 transparent;
   }
 
   ::-webkit-scrollbar {
@@ -109,7 +104,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #263b5e;
+    background: #cbd5e1;
     border: 3px solid transparent;
     border-radius: 999px;
     background-clip: content-box;
@@ -122,8 +117,8 @@
 
 @utility bg-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
   background-size: 42px 42px;
 }
 
@@ -134,9 +129,9 @@
 @utility shimmer-surface {
   background-image: linear-gradient(
     90deg,
-    rgba(148, 163, 184, 0.04) 25%,
-    rgba(148, 163, 184, 0.13) 50%,
-    rgba(148, 163, 184, 0.04) 75%
+    rgba(148, 163, 184, 0.08) 25%,
+    rgba(148, 163, 184, 0.2) 50%,
+    rgba(148, 163, 184, 0.08) 75%
   );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
@@ -155,7 +150,6 @@
   body {
     background: #ffffff !important;
     color: #0f172a !important;
-    background-image: none !important;
   }
 
   .no-print {

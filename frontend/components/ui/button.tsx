@@ -17,14 +17,14 @@ const baseStyles =
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-primary-foreground shadow-[0_10px_30px_-14px_rgba(34,211,238,0.9)] hover:bg-cyan-300",
+    "bg-primary text-primary-foreground shadow-[0_10px_24px_-14px_rgba(14,116,144,0.65)] hover:bg-primary-strong",
   secondary:
-    "border border-border bg-surface-2 text-foreground hover:border-border-strong hover:bg-surface-3",
+    "border border-border bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-border-strong hover:bg-surface-2",
   outline:
     "border border-border-strong bg-transparent text-foreground hover:bg-surface-2",
-  ghost: "text-muted hover:bg-surface-2 hover:text-foreground",
+  ghost: "text-muted hover:bg-surface-3 hover:text-foreground",
   danger:
-    "border border-rose-500/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20",
+    "border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

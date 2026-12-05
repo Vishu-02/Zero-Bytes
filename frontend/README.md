@@ -58,12 +58,14 @@ The backend is not required for page navigation or form/upload UI interaction. A
 
 | Route | Page | Behaviour |
 |---|---|---|
-| `/` | Dashboard | Demo-labelled metrics, recent activity, quick actions, live backend health |
+| `/` | Dashboard | Demo-labelled metrics, verification overview, recent activity, quick actions, live backend health |
 | `/issue` | Issue Certificate | Validated issuance form, loading/error/success states, PDF download |
 | `/verify` | Verify Document | Drag-and-drop upload, client pre-flight validation, progress/loading states |
 | `/verify/results` | Verification Results | Session result rendered from the real API response, or a clear empty state |
+| `/history` | Verification History | Demo-labelled audit ledger with search, status filter, expandable record details, and empty state |
+| `/settings` | Settings | Demo profile, live backend configuration, session-result controls, and integration readiness |
 
-The mobile navigation drawer and responsive sidebar expose all four routes.
+The responsive sidebar and mobile navigation drawer expose all five primary destinations: Dashboard, Issue Certificate, Verify Document, Verification History, and Settings.
 
 ---
 
@@ -74,17 +76,22 @@ frontend/
 ├── app/
 │   ├── layout.tsx              # Metadata, health provider, app shell
 │   ├── globals.css             # Tailwind theme, animations, print/reduced-motion rules
+│   ├── icon.svg                # DocuProof favicon
 │   ├── page.tsx                # Dashboard
 │   ├── issue/page.tsx
+│   ├── history/page.tsx
+│   ├── settings/page.tsx
 │   └── verify/
 │       ├── page.tsx
 │       └── results/page.tsx
 ├── components/
-│   ├── dashboard/              # Stat cards, activity table, volume chart, API status
+│   ├── dashboard/              # Stat cards, verification overview, activity table, quick actions, API status
+│   ├── history/                # Searchable/filterable demo audit ledger
 │   ├── issue/                  # Contract-aligned form and issuance response
-│   ├── layout/                 # Responsive shell, sidebar, brand
+│   ├── layout/                 # Responsive shell, sidebar, topbar, demo profile, brand
 │   ├── providers/              # Shared API health context
 │   ├── results/                # Hero, summary, comparisons, discrepancies, report
+│   ├── settings/               # Demo profile, backend, session, and readiness panels
 │   ├── ui/                     # Reusable primitives (button, card, field, alert, …)
 │   └── verify/                 # Uploader and verification loader
 ├── lib/
@@ -104,7 +111,7 @@ frontend/
 - **API access only in `lib/api.ts`.** Components never call `fetch`/Axios directly.
 - **Contract types in `lib/contracts.ts`.** Mirrors `docs/API_CONTRACT.md`.
 - **No cryptography or OCR in the browser.** The UI displays backend-reported results.
-- **No fabricated outcomes.** Issuance success, verification success, and status badges are populated only from API responses. Dashboard demo data is labelled as illustrative.
+- **No fabricated outcomes.** Issuance success, verification success, and status badges are populated only from API responses. Dashboard, history, and profile demo data are clearly labelled as illustrative.
 
 ---
 
@@ -138,13 +145,13 @@ Implementation details:
 
 ## Demo and session data
 
-### Dashboard
+### Dashboard, history, and profile
 
-`lib/mock-dashboard.ts` contains **synthetic, clearly labelled demo values** used only because the proposed API contract has no metrics/history endpoint. The dashboard displays a persistent “demo metrics” badge and explanatory notice. Backend health on that page is live.
+`lib/mock-dashboard.ts` contains **synthetic, clearly labelled demo values** used only because the proposed API contract has no metrics/history/account endpoints. The dashboard, verification-history ledger, and demo profile display persistent “Demo data” / “Demo profile” badges and explanatory notices. Backend health on those pages is live. The dashboard’s verification overview breaks down Authentic, Tampered or suspicious, and Verification failed outcomes and states that the categories are illustrative.
 
 ### Verification results
 
-The contract has no result-retrieval (`GET /verifications/{id}`) or persistent history endpoint. To make the fourth page navigable without inventing an API:
+The contract has no result-retrieval (`GET /verifications/{id}`) or persistent history endpoint. To make the results page navigable without inventing an API:
 
 - the latest real `POST /documents/verify` response is held in module memory;
 - it is also written to `sessionStorage` when it fits;
@@ -159,7 +166,7 @@ This is **session state only**, not an audit log. Refresh/new tab behaviour shou
 
 These are deliberately not invented in the frontend; they need confirmation from the backend/crypto and OCR/forensics owners before integration sign-off:
 
-1. **Dashboard history/metrics API** — no endpoint exists for totals or recent activity. Dashboard values remain demo-labelled.
+1. **Dashboard history/metrics API** — no endpoint exists for totals or recent activity. Dashboard and history values remain demo-labelled.
 2. **Result retrieval / audit history** — no `GET` endpoint exists, so results are session-only.
 3. **Nullability on failure paths** — the monolithic example response shows `signed_payload` and `annotated_preview` populated. The client treats them as nullable when no QR/region exists. Please confirm.
 4. **`visual_anomalies` item shape** — the contract example only shows `[]`. The frontend permissively displays `code`, `severity`, `field`, `description`, and `bounding_box` when present.
@@ -182,12 +189,13 @@ npm run typecheck
 npm run build
 ```
 
-Build output: all four application routes plus the not-found route are prerendered as static content.
+Build output: all five primary application routes, the results sub-route, and the not-found route are prerendered as static content.
 
 UI/UX characteristics:
 
-- dark navy/cyan security console palette;
+- dark navy sidebar with a light neutral workspace and cyan/teal primary accent;
 - responsive sidebar with mobile drawer, Escape-to-close, and scroll lock;
+- demo profile menu in the topbar linked to Settings;
 - semantic headings, labelled form controls, error associations (`aria-invalid`, `aria-describedby`), table captions/scopes, and live regions;
 - visible focus rings and reduced-motion support;
 - no external font or image network dependency at build time.

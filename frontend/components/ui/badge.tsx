@@ -11,13 +11,12 @@ export type BadgeVariant =
   | "brand";
 
 const variantStyles: Record<BadgeVariant, string> = {
-  success:
-    "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-  warning: "border-amber-400/25 bg-amber-400/10 text-amber-200",
-  danger: "border-rose-400/25 bg-rose-400/10 text-rose-200",
-  info: "border-sky-400/25 bg-sky-400/10 text-sky-200",
+  success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  warning: "border-amber-200 bg-amber-50 text-amber-800",
+  danger: "border-rose-200 bg-rose-50 text-rose-700",
+  info: "border-sky-200 bg-sky-50 text-sky-700",
   neutral: "border-border bg-surface-2 text-muted",
-  brand: "border-primary/30 bg-primary/10 text-primary",
+  brand: "border-primary/20 bg-primary/[0.07] text-primary",
 };
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -51,10 +50,10 @@ export function StatusDot({
   className?: string;
 }) {
   const dotColor: Record<BadgeVariant, string> = {
-    success: "bg-emerald-400",
-    warning: "bg-amber-400",
-    danger: "bg-rose-400",
-    info: "bg-sky-400",
+    success: "bg-emerald-500",
+    warning: "bg-amber-500",
+    danger: "bg-rose-500",
+    info: "bg-sky-500",
     neutral: "bg-slate-400",
     brand: "bg-primary",
   };
@@ -77,14 +76,16 @@ export function StatusBadge({
   children,
   pulse = false,
   className,
+  title,
 }: {
   tone?: BadgeVariant;
   children: React.ReactNode;
   pulse?: boolean;
   className?: string;
+  title?: string;
 }) {
   return (
-    <Badge variant={tone} className={className}>
+    <Badge variant={tone} className={className} title={title}>
       <StatusDot tone={tone} pulse={pulse} />
       {children}
     </Badge>

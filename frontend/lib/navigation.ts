@@ -1,8 +1,9 @@
 import {
-  FileCheck2,
   FilePlus2,
+  History,
   LayoutDashboard,
   ScanSearch,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -18,28 +19,33 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/",
     label: "Dashboard",
-    description: "Verification overview",
+    description: "Trust operations overview",
     icon: LayoutDashboard,
     exact: true,
   },
   {
     href: "/issue",
-    label: "Issue certificate",
+    label: "Issue Certificate",
     description: "Sign a new document",
     icon: FilePlus2,
   },
   {
     href: "/verify",
-    label: "Verify document",
+    label: "Verify Document",
     description: "Upload and inspect",
     icon: ScanSearch,
-    exact: true,
   },
   {
-    href: "/verify/results",
-    label: "Verification results",
-    description: "Forensic report",
-    icon: FileCheck2,
+    href: "/history",
+    label: "Verification History",
+    description: "Review demo audit records",
+    icon: History,
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    description: "Workspace and session",
+    icon: Settings,
   },
 ];
 

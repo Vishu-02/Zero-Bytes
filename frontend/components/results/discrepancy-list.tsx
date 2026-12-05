@@ -24,9 +24,9 @@ export function DiscrepancyList({
       />
       <CardContent>
         {discrepancies.length === 0 ? (
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-4">
+          <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <CircleCheck
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
             <p className="text-sm leading-relaxed text-muted">
@@ -44,10 +44,10 @@ export function DiscrepancyList({
                   className={cn(
                     "rounded-xl border p-4",
                     tone === "danger"
-                      ? "border-rose-400/25 bg-rose-400/[0.04]"
+                      ? "border-rose-200 bg-rose-50"
                       : tone === "warning"
-                        ? "border-amber-400/25 bg-amber-400/[0.04]"
-                        : "border-border bg-surface-2/40",
+                        ? "border-amber-200 bg-amber-50"
+                        : "border-border bg-surface-2",
                   )}
                 >
                   <div className="flex flex-wrap items-center gap-1.5">

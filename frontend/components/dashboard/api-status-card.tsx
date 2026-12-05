@@ -163,12 +163,12 @@ function CheckRow({
       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground">
         {ok ? (
           <CircleCheck
-            className="h-3.5 w-3.5 text-emerald-400"
+            className="h-3.5 w-3.5 text-emerald-600"
             aria-hidden="true"
           />
         ) : (
           <CircleAlert
-            className="h-3.5 w-3.5 text-rose-400"
+            className="h-3.5 w-3.5 text-rose-600"
             aria-hidden="true"
           />
         )}
