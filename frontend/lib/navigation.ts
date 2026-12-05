@@ -2,6 +2,7 @@ import {
   FilePlus2,
   History,
   LayoutDashboard,
+  LayoutTemplate,
   ScanSearch,
   Settings,
   type LucideIcon,
@@ -22,6 +23,12 @@ export const NAV_ITEMS: NavItem[] = [
     description: "Trust operations overview",
     icon: LayoutDashboard,
     exact: true,
+  },
+  {
+    href: "/templates",
+    label: "Certificate Templates",
+    description: "Choose A4 certificate layout",
+    icon: LayoutTemplate,
   },
   {
     href: "/issue",

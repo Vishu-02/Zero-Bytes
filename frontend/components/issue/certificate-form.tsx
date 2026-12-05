@@ -3,8 +3,10 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import Link from "next/link";
 import {
   GraduationCap,
+  LayoutTemplate,
   Sparkles,
   UserRound,
   type LucideIcon,
@@ -27,6 +29,14 @@ import {
   API_ISSUE_PATH,
   issueCertificate,
 } from "@/lib/api";
+import {
+  CERTIFICATE_TEMPLATES,
+  getTemplateMeta,
+  isCertificateTemplateId,
+  loadSelectedTemplateId,
+  saveSelectedTemplateId,
+  type CertificateTemplateId,
+} from "@/lib/certificate-templates";
 import type { IssueCertificateResponse } from "@/lib/contracts";
 import {
   issueCertificateSchema,
@@ -56,10 +66,33 @@ const SAMPLE_VALUES: IssueCertificateFormValues = {
 };
 
 export function CertificateForm() {
+  const [selectedTemplate, setSelectedTemplate] =
+    React.useState<CertificateTemplateId>("classic-academic");
   const [result, setResult] = React.useState<IssueCertificateResponse | null>(
     null,
   );
   const [apiError, setApiError] = React.useState<DocuProofApiError | null>(null);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = params.get("template");
+      if (isCertificateTemplateId(fromQuery)) {
+        setSelectedTemplate(fromQuery);
+        saveSelectedTemplateId(fromQuery);
+        return;
+      }
+      setSelectedTemplate(loadSelectedTemplateId());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function handleTemplateChange(id: CertificateTemplateId) {
+    setSelectedTemplate(id);
+    saveSelectedTemplateId(id);
+  }
+
+  const activeTemplateMeta = getTemplateMeta(selectedTemplate);
 
   const {
     register,
@@ -122,6 +155,46 @@ export function CertificateForm() {
           action={<Badge variant="brand">POST {API_ISSUE_PATH}</Badge>}
         />
         <CardContent>
+          <div className="mb-6 flex flex-col gap-3 rounded-xl border border-border bg-surface-2/50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5">
+              <LayoutTemplate
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs font-semibold text-foreground">
+                  Visual template: {activeTemplateMeta.name}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-2">
+                  Controls visual presentation only — the signed Ed25519
+                  canonical payload is unchanged.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CERTIFICATE_TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  onClick={() => handleTemplateChange(template.id)}
+                  className={
+                    template.id === selectedTemplate
+                      ? "rounded-lg bg-primary px-2.5 py-1 text-[11px] font-medium text-white"
+                      : "rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted hover:text-foreground"
+                  }
+                >
+                  {template.name}
+                </button>
+              ))}
+              <Link
+                href="/templates"
+                className="ml-1 text-[11px] font-medium text-primary hover:underline"
+              >
+                Preview all
+              </Link>
+            </div>
+          </div>
+
           <form
             id="issue-certificate-form"
             noValidate
@@ -370,7 +443,9 @@ export function CertificateForm() {
         </CardFooter>
       </Card>
 
-      {result ? <IssuanceResult result={result} /> : null}
+      {result ? (
+        <IssuanceResult result={result} templateId={selectedTemplate} />
+      ) : null}
     </div>
   );
 }
