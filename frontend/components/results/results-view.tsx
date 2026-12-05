@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { FileSearch, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
 
+import { CombinedForensicsCard } from "@/components/results/combined-forensics-card";
 import { DiscrepancyList } from "@/components/results/discrepancy-list";
 import { FieldComparisonTable } from "@/components/results/field-comparison-table";
 import { RawResponseCard } from "@/components/results/raw-response-card";
@@ -170,6 +171,8 @@ export function ResultsView() {
             <ForensicReportCard report={stored.result.forensic_report} />
             <VisualAnomaliesCard anomalies={stored.result.visual_anomalies} />
           </div>
+
+          <CombinedForensicsCard combined={stored.result.combined_forensics} />
 
           <IntegrationNote />
           <RawResponseCard result={stored.result} />

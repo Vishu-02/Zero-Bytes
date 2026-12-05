@@ -163,6 +163,36 @@ export interface ForensicReport {
   checks_performed: string[];
 }
 
+export interface UnifiedFinding {
+  finding_id: string;
+  category: string;
+  description: string;
+  original_value?: string | null;
+  modified_value?: string | null;
+  page?: number | null;
+  bounding_box?: BoundingBox | null;
+  severity: string;
+  confidence: number;
+  source_module: string;
+}
+
+export interface RiskAssessment {
+  risk_score: number;
+  risk_classification: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  explanation: string;
+}
+
+export interface CombinedForensicsSummary {
+  report_id: string;
+  submitted_document_id: string;
+  reference_document_id?: string | null;
+  analysis_status: string;
+  risk_assessment: RiskAssessment;
+  findings: UnifiedFinding[];
+  limitations: string[];
+  disclaimer: string;
+}
+
 /** `POST /api/v1/documents/verify` success response. */
 export interface VerifyDocumentResponse {
   verification_id: string;
@@ -175,6 +205,7 @@ export interface VerifyDocumentResponse {
   visual_anomalies: VisualAnomaly[];
   annotated_preview?: AnnotatedPreview | null;
   forensic_report: ForensicReport;
+  combined_forensics?: CombinedForensicsSummary | null;
 }
 
 /** Standard error envelope (section 3). */
