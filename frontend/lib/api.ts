@@ -7,6 +7,10 @@ import type {
   IssueCertificateResponse,
   VerifyDocumentResponse,
 } from "@/lib/contracts";
+import {
+  normalizeSignedPayload,
+  normalizeVerifyResponse,
+} from "@/lib/normalize-verify-response";
 
 /**
  * Backend base URL is configurable through `NEXT_PUBLIC_API_BASE_URL`.
@@ -142,7 +146,10 @@ export async function issueCertificate(
       API_ISSUE_PATH,
       body,
     );
-    return data;
+    const normalizedPayload = normalizeSignedPayload(data.canonical_payload);
+    return normalizedPayload
+      ? { ...data, canonical_payload: normalizedPayload }
+      : data;
   } catch (error) {
     throw toDocuProofApiError(error);
   }
@@ -157,7 +164,7 @@ export async function verifyDocument(
   formData.append("file", file);
 
   try {
-    const { data } = await http.post<VerifyDocumentResponse>(
+    const { data } = await http.post<unknown>(
       API_VERIFY_PATH,
       formData,
       {
@@ -174,7 +181,7 @@ export async function verifyDocument(
         },
       },
     );
-    return data;
+    return normalizeVerifyResponse(data);
   } catch (error) {
     throw toDocuProofApiError(error);
   }

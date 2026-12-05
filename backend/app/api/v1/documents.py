@@ -1,6 +1,8 @@
-"""API v1 endpoints for document issuance."""
+"""API v1 endpoints for document issuance and verification."""
 
 import base64
+import difflib
+import re
 import uuid
 from datetime import date
 from pathlib import Path
@@ -157,14 +159,228 @@ _ALLOWED_VERIFY_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg"}
 _MAX_VERIFY_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
+def _normalize_text(value: str) -> str:
+    """Collapse whitespace and lowercase for deterministic text comparison."""
+    return re.sub(r"\s+", " ", value).strip().lower()
+
+
+def _compare_pdf_text_with_payload(
+    pdf_text: str,
+    cert_data: CertificatePayload,
+) -> tuple[list[dict], list[dict]]:
+    """Compare signed CertificatePayload fields against extracted PDF text."""
+    norm_pdf = _normalize_text(pdf_text)
+    lines = [line.strip() for line in pdf_text.splitlines() if line.strip()]
+
+    field_specs = [
+        ("certificate_id", cert_data.document_id, ("document id:", "certificate id:")),
+        ("recipient_name", cert_data.student_name, ("recipient:", "this is to certify that")),
+        ("institution_name", cert_data.institution_name, ()),
+        ("program_name", cert_data.course, ("program:", "completed the requirements for")),
+        ("grade_or_score", cert_data.grade, ("grade / standing:", "grade:")),
+        ("issue_date", cert_data.issue_date.isoformat(), ("issue date:",)),
+    ]
+
+    comparisons: list[dict] = []
+    discrepancies: list[dict] = []
+
+    for field_name, signed_value, prefixes in field_specs:
+        norm_signed = _normalize_text(signed_value)
+        if norm_signed and norm_signed in norm_pdf:
+            comparisons.append(
+                {
+                    "field": field_name,
+                    "signed_value": signed_value,
+                    "extracted_value": signed_value,
+                    "match": True,
+                    "similarity": 1.0,
+                    "ocr_confidence": 1.0,
+                    "bounding_box": None,
+                }
+            )
+            continue
+
+        best_line: str | None = None
+        best_ratio = 0.0
+        for line in lines:
+            candidate = line
+            lower_line = line.lower()
+            for prefix in prefixes:
+                if lower_line.startswith(prefix):
+                    candidate = line[len(prefix) :].strip()
+                    break
+            ratio = difflib.SequenceMatcher(
+                None, norm_signed, _normalize_text(candidate)
+            ).ratio()
+            if ratio > best_ratio:
+                best_ratio = ratio
+                best_line = candidate
+
+        comparisons.append(
+            {
+                "field": field_name,
+                "signed_value": signed_value,
+                "extracted_value": best_line,
+                "match": False,
+                "similarity": round(best_ratio, 3),
+                "ocr_confidence": 1.0 if lines else 0.0,
+                "bounding_box": None,
+            }
+        )
+        discrepancies.append(
+            {
+                "code": "PDF_CONTENT_MISMATCH",
+                "severity": "high",
+                "field": field_name,
+                "description": (
+                    f"Visible PDF text ({best_line!r}) does not match signed "
+                    f"value ({signed_value!r}) for '{field_name}'."
+                    if best_line
+                    else f"Signed value ({signed_value!r}) for '{field_name}' was not found in visible PDF text."
+                ),
+                "bounding_box": None,
+            }
+        )
+
+    return comparisons, discrepancies
+
+
+def _run_yakub_text_extraction(
+    *,
+    file_bytes: bytes,
+    document_id: str,
+    filename: str,
+    ext: str,
+) -> tuple[str | None, str, list[str]]:
+    """Run Yakub's text/OCR extraction module with safe fallback on missing deps or failure.
+
+    Returns `(extracted_text, ocr_status, performed_checks)`.
+    """
+    try:
+        from app.schemas.document import SupportedFileType
+        from app.services.text_extraction_service import extract_document_text
+    except ImportError:
+        return None, "UNAVAILABLE", []
+
+    ext_map = {
+        ".pdf": SupportedFileType.PDF,
+        ".png": SupportedFileType.PNG,
+        ".jpg": SupportedFileType.JPEG,
+        ".jpeg": SupportedFileType.JPEG,
+    }
+    file_type = ext_map.get(ext)
+    if file_type is None:
+        return None, "NOT_RUN", []
+
+    try:
+        extraction = extract_document_text(
+            file_bytes,
+            document_id=document_id,
+            filename=filename,
+            file_type=file_type,
+        )
+    except Exception:
+        return None, "FAILED", []
+
+    method = (extraction.extraction_method or "").lower()
+    if "tesseract" in method or "ocr" in method or "hybrid" in method:
+        return extraction.original_text, "COMPLETED", ["ocr_extraction"]
+    return extraction.original_text, "NOT_NEEDED", ["pdf_text_extraction"]
+
+
+def _build_verify_response(
+    *,
+    decoded: bool,
+    signature_valid: bool,
+    document_id: str | None,
+    key_id: str | None,
+    message: str,
+    signed_payload: dict | None = None,
+    field_comparisons: list[dict] | None = None,
+    discrepancies: list[dict] | None = None,
+    checks_performed: list[str] | None = None,
+    ocr_status: str = "NOT_RUN",
+) -> dict:
+    """Build a VerifyDocumentResponse matching frontend/lib/contracts.ts."""
+    comparisons = field_comparisons or []
+    discrepancy_list = discrepancies or []
+
+    if not decoded:
+        overall_status = "qr_unreadable"
+        verdict_label = "QR Code Unreadable — Cannot Verify"
+    elif not signature_valid:
+        overall_status = "signature_invalid"
+        verdict_label = "Invalid Signature — Do Not Trust"
+    elif discrepancy_list:
+        overall_status = "discrepancy_detected"
+        verdict_label = "Discrepancy Detected — Manual Review Required"
+    else:
+        overall_status = "verified"
+        verdict_label = "Verified Authentic"
+
+    is_unknown_key = (
+        decoded
+        and not signature_valid
+        and "public key lookup failed" in message.lower()
+    )
+    signature_status = (
+        "not_checked"
+        if not decoded
+        else ("valid" if signature_valid else ("unknown_key" if is_unknown_key else "invalid"))
+    )
+
+    summary = message
+    if decoded and signature_valid and discrepancy_list:
+        summary = (
+            f"{message} However, {len(discrepancy_list)} visible-content "
+            "discrepancy(ies) were detected between the PDF text and the signed payload."
+        )
+
+    return {
+        "verification_id": f"VER-{uuid.uuid4().hex[:8].upper()}",
+        "overall_status": overall_status,
+        "document_id": document_id,
+        "signature_valid": signature_valid,
+        "verification_message": summary,
+        "qr_check": {
+            "status": "decoded" if decoded else "unreadable",
+            "found": decoded,
+            "decoded": decoded,
+            "message": message if not decoded else "QR code decoded successfully.",
+        },
+        "signature_check": {
+            "status": signature_status,
+            "signature_valid": signature_valid,
+            "valid": signature_valid,
+            "key_id": key_id,
+            "algorithm": "Ed25519",
+            "message": message,
+        },
+        "signed_payload": signed_payload,
+        "field_comparisons": comparisons,
+        "discrepancies": discrepancy_list,
+        "visual_anomalies": [],
+        "annotated_preview": None,
+        "forensic_report": {
+            "verdict_label": verdict_label,
+            "summary": summary,
+            "disclaimer": (
+                "PDF text extraction and visual checks are indicators for human review "
+                "and do not independently constitute proof of forgery."
+            ),
+            "checks_performed": checks_performed or ["file_validation", "qr_decoding"],
+            "ocr_status": ocr_status,
+        },
+    }
+
+
 @router.post(
     "/verify",
-    response_model=VerificationResponse,
     summary="Verify an uploaded certificate PDF or image via QR + Ed25519 signature",
 )
 async def verify_document_endpoint(
     file: UploadFile = File(...),
-) -> VerificationResponse:
+) -> dict:
     """Extract QR from an uploaded PDF/image and verify its Ed25519 signature."""
     filename = file.filename or ""
     ext = Path(filename).suffix.lower()
@@ -195,42 +411,128 @@ async def verify_document_endpoint(
 
         try:
             if doc.page_count == 0:
-                return VerificationResponse(
+                return _build_verify_response(
+                    decoded=False,
                     signature_valid=False,
-                    verification_message="Uploaded PDF has no pages.",
+                    document_id=None,
+                    key_id=None,
+                    message="Uploaded PDF has no pages.",
                 )
             last_result = None
             for page in doc:
-                pix = page.get_pixmap(dpi=200)
-                page_png = pix.tobytes("png")
-                result = decode_and_verify_qr(page_png, key_manager)
-                last_result = result
-                if result.decoded:
-                    return VerificationResponse(
-                        document_id=result.document_id,
+                result = None
+                for dpi in (200, 300):
+                    pix = page.get_pixmap(dpi=dpi)
+                    candidate = decode_and_verify_qr(pix.tobytes("png"), key_manager)
+                    last_result = candidate
+                    if candidate.decoded:
+                        result = candidate
+                        break
+
+                if result is None:
+                    for img_info in page.get_images(full=True):
+                        extracted = doc.extract_image(img_info[0])
+                        img_bytes = extracted.get("image")
+                        if not img_bytes:
+                            continue
+                        candidate = decode_and_verify_qr(img_bytes, key_manager)
+                        last_result = candidate
+                        if candidate.decoded:
+                            result = candidate
+                            break
+
+                if result is not None and result.decoded:
+                    checks = [
+                        "file_validation",
+                        "qr_decoding",
+                        "ed25519_signature_verification",
+                    ]
+                    comparisons: list[dict] = []
+                    discrepancies: list[dict] = []
+                    ocr_status = "NOT_RUN"
+                    if result.signature_valid and result.certificate_data:
+                        extracted_text, ocr_status, extract_checks = _run_yakub_text_extraction(
+                            file_bytes=file_bytes,
+                            document_id=result.document_id or "unknown",
+                            filename=filename or "document.pdf",
+                            ext=ext,
+                        )
+                        checks.extend(extract_checks)
+                        if not extracted_text and ocr_status == "UNAVAILABLE":
+                            pdf_text = "\n".join(p.get_text("text") for p in doc)
+                            if pdf_text.strip():
+                                extracted_text = pdf_text
+                                checks.append("pdf_text_extraction")
+                        if extracted_text and extracted_text.strip():
+                            comparisons, discrepancies = _compare_pdf_text_with_payload(
+                                extracted_text, result.certificate_data
+                            )
+                            checks.append("field_comparison")
+
+                    return _build_verify_response(
+                        decoded=True,
                         signature_valid=result.signature_valid,
-                        document_data_match=None,
-                        ocr_match=None,
-                        discrepancies=[],
-                        verification_message=result.verification_message,
+                        document_id=result.document_id,
+                        key_id=result.key_id,
+                        message=result.verification_message,
+                        signed_payload=(
+                            result.certificate_data.model_dump(mode="json")
+                            if result.certificate_data
+                            else None
+                        ),
+                        field_comparisons=comparisons,
+                        discrepancies=discrepancies,
+                        checks_performed=checks,
+                        ocr_status=ocr_status,
                     )
-            return VerificationResponse(
+            return _build_verify_response(
+                decoded=False,
                 signature_valid=False,
-                verification_message=(
+                document_id=None,
+                key_id=None,
+                message=(
                     last_result.verification_message
                     if last_result
                     else "No QR code found in the uploaded PDF."
                 ),
+                checks_performed=["file_validation", "qr_decoding"],
             )
         finally:
             doc.close()
 
     result = decode_and_verify_qr(file_bytes, key_manager)
-    return VerificationResponse(
-        document_id=result.document_id,
+    image_checks = ["file_validation", "qr_decoding"]
+    comparisons: list[dict] = []
+    discrepancies: list[dict] = []
+    ocr_status = "NOT_RUN"
+    if result.decoded:
+        image_checks.append("ed25519_signature_verification")
+        if result.signature_valid and result.certificate_data:
+            extracted_text, ocr_status, extract_checks = _run_yakub_text_extraction(
+                file_bytes=file_bytes,
+                document_id=result.document_id or "unknown",
+                filename=filename or "document.png",
+                ext=ext,
+            )
+            image_checks.extend(extract_checks)
+            if extracted_text and extracted_text.strip():
+                comparisons, discrepancies = _compare_pdf_text_with_payload(
+                    extracted_text, result.certificate_data
+                )
+                image_checks.append("field_comparison")
+    return _build_verify_response(
+        decoded=result.decoded,
         signature_valid=result.signature_valid,
-        document_data_match=None,
-        ocr_match=None,
-        discrepancies=[],
-        verification_message=result.verification_message,
+        document_id=result.document_id,
+        key_id=result.key_id,
+        message=result.verification_message,
+        signed_payload=(
+            result.certificate_data.model_dump(mode="json")
+            if result.certificate_data
+            else None
+        ),
+        field_comparisons=comparisons,
+        discrepancies=discrepancies,
+        checks_performed=image_checks,
+        ocr_status=ocr_status,
     )

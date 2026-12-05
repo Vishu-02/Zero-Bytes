@@ -161,6 +161,7 @@ export interface ForensicReport {
   summary: string;
   disclaimer: string;
   checks_performed: string[];
+  ocr_status?: string | null;
 }
 
 /** `POST /api/v1/documents/verify` success response. */

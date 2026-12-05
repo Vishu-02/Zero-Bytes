@@ -51,6 +51,14 @@ export function overallStatusMeta(status: OverallStatus): StatusMeta {
         description:
           "Image or layout heuristics flagged regions for human review. This is not proof of forgery.",
       };
+    default:
+      return {
+        label: "Verification status unknown",
+        shortLabel: "Unknown",
+        tone: "neutral",
+        description:
+          "The backend returned an unrecognized verification status.",
+      };
   }
 }
 
@@ -87,6 +95,13 @@ export function signatureStatusMeta(status: SignatureStatus): StatusMeta {
         description:
           "Cryptographic verification was skipped, usually because no QR payload was decoded.",
       };
+    default:
+      return {
+        label: "Signature status unknown",
+        shortLabel: "Unknown",
+        tone: "neutral",
+        description: "The backend returned an unrecognized signature status.",
+      };
   }
 }
 
@@ -122,11 +137,18 @@ export function qrStatusMeta(status: QrStatus): StatusMeta {
         description:
           "The QR code decoded, but its envelope did not match the expected structure.",
       };
+    default:
+      return {
+        label: "QR status unknown",
+        shortLabel: "Unknown",
+        tone: "neutral",
+        description: "The backend returned an unrecognized QR status.",
+      };
   }
 }
 
-export function severityTone(severity: string): StatusTone {
-  switch (severity.toLowerCase()) {
+export function severityTone(severity?: string | null): StatusTone {
+  switch ((severity ?? "").toLowerCase()) {
     case "critical":
     case "high":
       return "danger";

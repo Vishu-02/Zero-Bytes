@@ -72,8 +72,14 @@ export function PreviewCard({
 export function ForensicReportCard({
   report,
 }: {
-  report: ForensicReport;
+  report?: ForensicReport | null;
 }) {
+  const checksPerformed = Array.isArray(report?.checks_performed)
+    ? report.checks_performed.filter(
+        (check): check is string => typeof check === "string" && check.length > 0,
+      )
+    : [];
+
   return (
     <Card>
       <CardHeader
@@ -87,10 +93,10 @@ export function ForensicReportCard({
             Verdict
           </p>
           <p className="mt-1.5 text-sm font-semibold text-foreground">
-            {report.verdict_label || "No verdict label returned"}
+            {report?.verdict_label || "No verdict label returned"}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            {report.summary || "No forensic summary was returned."}
+            {report?.summary || "No forensic summary was returned."}
           </p>
         </div>
 
@@ -101,10 +107,10 @@ export function ForensicReportCard({
               Checks performed
             </h3>
           </div>
-          {report.checks_performed.length > 0 ? (
+          {checksPerformed.length > 0 ? (
             <ul className="mt-2.5 flex flex-wrap gap-1.5">
-              {report.checks_performed.map((check) => (
-                <li key={check}>
+              {checksPerformed.map((check, index) => (
+                <li key={`${check}-${index}`}>
                   <Badge variant="neutral" className="py-1 font-mono">
                     <CircleCheck
                       className="h-3 w-3 text-primary/80"
@@ -117,13 +123,13 @@ export function ForensicReportCard({
             </ul>
           ) : (
             <p className="mt-2 text-xs text-muted-2">
-              No check list was returned.
+              Checks unavailable — no check list was returned by the backend.
             </p>
           )}
         </div>
 
         <Alert variant="warning" title="Interpretation guidance">
-          {report.disclaimer ||
+          {report?.disclaimer ||
             "OCR and visual anomaly findings are indicators for human review, not standalone proof of forgery."}
         </Alert>
       </CardContent>
@@ -134,21 +140,23 @@ export function ForensicReportCard({
 export function VisualAnomaliesCard({
   anomalies,
 }: {
-  anomalies: VisualAnomaly[];
+  anomalies?: VisualAnomaly[] | null;
 }) {
+  const safeAnomalies = Array.isArray(anomalies) ? anomalies : [];
+
   return (
     <Card>
       <CardHeader
         title="Visual anomalies"
         description="Image and layout heuristics that may warrant human review."
         action={
-          <Badge variant={anomalies.length > 0 ? "warning" : "success"}>
-            {anomalies.length}
+          <Badge variant={safeAnomalies.length > 0 ? "warning" : "success"}>
+            {safeAnomalies.length}
           </Badge>
         }
       />
       <CardContent>
-        {anomalies.length === 0 ? (
+        {safeAnomalies.length === 0 ? (
           <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-2/40 p-4">
             <ScanEye
               className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
@@ -161,7 +169,7 @@ export function VisualAnomaliesCard({
           </div>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
-            {anomalies.map((anomaly, index) => (
+            {safeAnomalies.map((anomaly, index) => (
               <li
                 key={`${anomaly.code ?? "anomaly"}-${index}`}
                 className="rounded-xl border border-amber-200 bg-amber-50 p-3.5"

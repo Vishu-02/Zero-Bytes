@@ -14,7 +14,7 @@ export function RawResponseCard({
     annotated_preview: result.annotated_preview
       ? {
           ...result.annotated_preview,
-          image_base64: `[base64 omitted — ${result.annotated_preview.image_base64.length.toLocaleString("en-US")} characters]`,
+          image_base64: `[base64 omitted — ${(result.annotated_preview.image_base64?.length ?? 0).toLocaleString("en-US")} characters]`,
         }
       : (result.annotated_preview ?? null),
   };

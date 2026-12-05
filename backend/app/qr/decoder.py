@@ -23,6 +23,22 @@ def decode_qr_image_bytes(image_bytes: bytes) -> str:
 
     detector = cv2.QRCodeDetector()
     data, _points, _ = detector.detectAndDecode(image)
+    if not data and hasattr(cv2, "QRCodeDetectorAruco"):
+        data, _points, _ = cv2.QRCodeDetectorAruco().detectAndDecode(image)
+    if not data:
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        candidates = [
+            gray,
+            cv2.resize(gray, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_NEAREST),
+            cv2.resize(gray, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_NEAREST),
+        ]
+        aruco = cv2.QRCodeDetectorAruco() if hasattr(cv2, "QRCodeDetectorAruco") else None
+        for candidate in candidates:
+            data, _points, _ = detector.detectAndDecode(candidate)
+            if not data and aruco is not None:
+                data, _points, _ = aruco.detectAndDecode(candidate)
+            if data:
+                break
     if not data:
         raise ValueError("No QR code found in the uploaded image.")
     return data

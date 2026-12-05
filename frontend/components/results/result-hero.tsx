@@ -46,7 +46,7 @@ export function ResultHero({ stored }: { stored: StoredVerification }) {
   const { result, fileName, savedAt } = stored;
   const meta = overallStatusMeta(result.overall_status);
   const visuals = statusToneVisuals[meta.tone];
-  const Icon = OVERALL_STATUS_ICONS[result.overall_status];
+  const Icon = OVERALL_STATUS_ICONS[result.overall_status] ?? ShieldAlert;
 
   return (
     <Card
@@ -79,7 +79,7 @@ export function ResultHero({ stored }: { stored: StoredVerification }) {
               <Badge variant="neutral">Session result</Badge>
             </div>
             <h2 className="mt-2 text-balance text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              {result.forensic_report.verdict_label || meta.label}
+              {result.forensic_report?.verdict_label || meta.label}
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
               {meta.description}
@@ -133,15 +133,20 @@ export function SummaryCards({
   result: VerifyDocumentResponse;
   comparisons: FieldComparison[];
 }) {
-  const signature = signatureStatusMeta(result.signature_check.status);
-  const qr = qrStatusMeta(result.qr_check.status);
+  const safeComparisons = Array.isArray(comparisons) ? comparisons : [];
+  const signatureStatus = result.signature_check?.status ?? "not_checked";
+  const signatureValid = Boolean(result.signature_check?.signature_valid);
+  const qrStatus = result.qr_check?.status ?? "unreadable";
+
+  const signature = signatureStatusMeta(signatureStatus);
+  const qr = qrStatusMeta(qrStatus);
   const overall = overallStatusMeta(result.overall_status);
 
-  const matched = comparisons.filter((comparison) => comparison.match).length;
-  const mismatched = comparisons.length - matched;
+  const matched = safeComparisons.filter((comparison) => comparison.match).length;
+  const mismatched = safeComparisons.length - matched;
 
   const content =
-    comparisons.length === 0
+    safeComparisons.length === 0
       ? {
           value: "No data",
           label: "Visible content not compared",
@@ -152,7 +157,7 @@ export function SummaryCards({
         }
       : mismatched === 0
         ? {
-            value: `${matched}/${comparisons.length}`,
+            value: `${matched}/${safeComparisons.length}`,
             label: "Visible fields match",
             description:
               "Extracted visible text agrees with every compared signed field.",
@@ -160,7 +165,7 @@ export function SummaryCards({
             icon: ScanText,
           }
         : {
-            value: `${matched}/${comparisons.length}`,
+            value: `${matched}/${safeComparisons.length}`,
             label: `${mismatched} field mismatch${mismatched === 1 ? "" : "es"}`,
             description:
               "Visible text differs from the signed payload for at least one field.",
@@ -178,18 +183,12 @@ export function SummaryCards({
         value={overall.shortLabel}
         description={overall.description}
         tone={overall.tone}
-        icon={OVERALL_STATUS_ICONS[result.overall_status]}
+        icon={OVERALL_STATUS_ICONS[result.overall_status] ?? ShieldAlert}
       />
       <SummaryCard
         title="Signature validity"
-        value={
-          result.signature_check.signature_valid
-            ? signature.shortLabel
-            : signature.label
-        }
-        description={
-          result.signature_check.message || signature.description
-        }
+        value={signatureValid ? signature.shortLabel : signature.label}
+        description={result.signature_check?.message || signature.description}
         tone={signature.tone}
         icon={KeyRound}
       />
@@ -204,7 +203,7 @@ export function SummaryCards({
       <SummaryCard
         title="QR code"
         value={qr.shortLabel}
-        description={result.qr_check.message || qr.description}
+        description={result.qr_check?.message || qr.description}
         tone={qr.tone}
         icon={QrCode}
       />
@@ -262,9 +261,11 @@ function SummaryCard({
 export function SignatureDetails({
   signature,
 }: {
-  signature: SignatureCheck;
+  signature?: SignatureCheck | null;
 }) {
-  const meta = signatureStatusMeta(signature.status);
+  const status = signature?.status ?? "not_checked";
+  const signatureValid = Boolean(signature?.signature_valid);
+  const meta = signatureStatusMeta(status);
 
   return (
     <Card>
@@ -281,27 +282,27 @@ export function SignatureDetails({
       </div>
       <div className="space-y-3 p-5 pt-0">
         <p className="text-xs leading-relaxed text-muted">
-          {signature.message || meta.description}
+          {signature?.message || meta.description}
         </p>
         <dl className="space-y-2.5">
           <DetailRow
             label="signature_valid"
-            value={String(signature.signature_valid)}
+            value={String(signatureValid)}
             mono
           />
           <DetailRow
             label="Status"
-            value={humanizeToken(signature.status)}
+            value={humanizeToken(status)}
           />
           <DetailRow
             label="Key ID"
-            value={signature.key_id || "Not reported"}
+            value={signature?.key_id || "Not reported"}
             mono
-            copyValue={signature.key_id || undefined}
+            copyValue={signature?.key_id || undefined}
           />
           <DetailRow
             label="Algorithm"
-            value={signature.algorithm || "Not reported"}
+            value={signature?.algorithm || "Not reported"}
             mono
           />
         </dl>
@@ -311,7 +312,11 @@ export function SignatureDetails({
 }
 
 export function QrDetails({ result }: { result: VerifyDocumentResponse }) {
-  const meta = qrStatusMeta(result.qr_check.status);
+  const status = result.qr_check?.status ?? "unreadable";
+  const meta = qrStatusMeta(status);
+  const fieldComparisonsCount = Array.isArray(result.field_comparisons)
+    ? result.field_comparisons.length
+    : 0;
 
   return (
     <Card>
@@ -326,17 +331,17 @@ export function QrDetails({ result }: { result: VerifyDocumentResponse }) {
       </div>
       <div className="space-y-3 p-5 pt-0">
         <p className="text-xs leading-relaxed text-muted">
-          {result.qr_check.message || meta.description}
+          {result.qr_check?.message || meta.description}
         </p>
         <dl className="space-y-2.5">
-          <DetailRow label="status" value={result.qr_check.status} mono />
+          <DetailRow label="status" value={status} mono />
           <DetailRow
             label="Signed payload"
             value={result.signed_payload ? "Returned" : "Not returned"}
           />
           <DetailRow
             label="Fields compared"
-            value={String(result.field_comparisons.length)}
+            value={String(fieldComparisonsCount)}
           />
         </dl>
       </div>
@@ -440,7 +445,7 @@ export function SuspiciousFieldsCard({
 
 export function PayloadCard({ result }: { result: VerifyDocumentResponse }) {
   const payload = result.signed_payload;
-  const signatureValid = result.signature_check.signature_valid;
+  const signatureValid = Boolean(result.signature_check?.signature_valid);
 
   return (
     <Card>
