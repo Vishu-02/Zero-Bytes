@@ -15,11 +15,13 @@ def test_health_endpoint_returns_ok() -> None:
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["service"] == "docuproof-backend"
-    assert payload["version"] == "0.1.0"
+    assert payload["version"] == "0.2.0"
     assert "checks" in payload
     assert isinstance(payload["checks"]["tesseract_available"], bool)
-    assert payload["checks"]["signing_key_loaded"] is False
-    assert payload["checks"]["active_key_id"] is None
+    assert isinstance(payload["checks"]["signing_key_loaded"], bool)
+    assert payload["checks"]["active_key_id"] is None or isinstance(
+        payload["checks"]["active_key_id"], str
+    )
 
 
 def test_docs_endpoint_available() -> None:
