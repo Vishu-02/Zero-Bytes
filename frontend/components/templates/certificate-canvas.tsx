@@ -106,10 +106,10 @@ function QrVerificationBlock({
   dark?: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center text-center">
+    <div className="flex shrink-0 flex-col items-center text-center">
       <div
         className={cn(
-          "flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border p-1.5 sm:h-24 sm:w-24",
+          "flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border p-1 sm:h-[72px] sm:w-[72px]",
           dark
             ? "border-[#d4af37]/60 bg-white text-slate-900"
             : "border-slate-300 bg-white text-slate-800",
@@ -123,8 +123,8 @@ function QrVerificationBlock({
             className="h-full w-full object-contain"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center gap-1 text-slate-400">
-            <QrCode className="h-10 w-10 sm:h-12 sm:w-12" aria-hidden="true" />
+          <div className="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+            <QrCode className="h-8 w-8 sm:h-10 sm:w-10" aria-hidden="true" />
             <span className="text-[7px] font-semibold uppercase tracking-wider text-slate-500">
               Sample QR
             </span>
@@ -133,11 +133,11 @@ function QrVerificationBlock({
       </div>
       <p
         className={cn(
-          "mt-1.5 text-[9px] font-semibold uppercase tracking-[0.12em]",
+          "mt-1 text-[8px] font-semibold uppercase tracking-[0.1em] sm:text-[9px]",
           dark ? "text-[#e8c766]" : "text-slate-600",
         )}
       >
-        {data.isBackendIssued ? "Ed25519 Signed QR" : "Preview Only · Unsigned"}
+        {data.isBackendIssued ? "Ed25519 Signed QR" : "Preview · Unsigned"}
       </p>
     </div>
   );
@@ -146,15 +146,22 @@ function QrVerificationBlock({
 function SignatoryBlock({
   data,
   dark = false,
+  align = "left",
 }: {
   data: CertificatePreviewData;
   dark?: boolean;
+  align?: "left" | "right";
 }) {
   return (
-    <div className="min-w-[160px] text-center sm:text-left">
+    <div
+      className={cn(
+        "min-w-[140px] max-w-[210px] shrink-0",
+        align === "right" ? "text-right" : "text-center sm:text-left",
+      )}
+    >
       <p
         className={cn(
-          "font-serif text-base italic sm:text-lg",
+          "font-serif text-sm italic sm:text-base",
           dark ? "text-[#f8e7b0]" : "text-slate-800",
         )}
       >
@@ -162,13 +169,13 @@ function SignatoryBlock({
       </p>
       <div
         className={cn(
-          "my-1.5 h-px w-full",
+          "my-1 h-px w-full",
           dark ? "bg-[#d4af37]/50" : "bg-slate-400/70",
         )}
       />
       <p
         className={cn(
-          "text-[10px] font-semibold uppercase tracking-[0.12em]",
+          "text-[9px] font-semibold uppercase tracking-[0.11em] sm:text-[10px]",
           dark ? "text-slate-200" : "text-slate-700",
         )}
       >
@@ -176,7 +183,7 @@ function SignatoryBlock({
       </p>
       <p
         className={cn(
-          "mt-0.5 text-[9px]",
+          "mt-0.5 truncate text-[8px] sm:text-[9px]",
           dark ? "text-slate-400" : "text-slate-500",
         )}
       >
@@ -199,60 +206,61 @@ function ClassicAcademicTemplate({
   return (
     <div
       className={cn(
-        "relative aspect-[297/210] w-full overflow-hidden rounded-lg bg-[#fffdf8] p-4 text-slate-900 shadow-lg sm:p-7",
+        "relative box-border aspect-[297/210] w-full overflow-hidden rounded-lg bg-[#fffdf8] p-4 text-slate-900 shadow-lg sm:p-6",
         className,
       )}
     >
       {/* Outer & inner gold borders */}
-      <div className="relative flex h-full w-full flex-col justify-between border-[3px] border-[#b6892f] p-2 sm:p-3">
-        <div className="flex h-full w-full flex-col justify-between border border-[#d4af37]/70 px-5 py-4 sm:px-10 sm:py-7">
+      <div className="relative box-border flex h-full w-full flex-col border-[3px] border-[#b6892f] p-1.5 sm:p-2.5">
+        <div className="box-border flex h-full w-full flex-col justify-between border border-[#d4af37]/70 px-5 py-4 sm:px-8 sm:py-5">
           {/* Corner ornaments */}
-          <span className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l-2 border-t-2 border-[#b6892f]" />
-          <span className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r-2 border-t-2 border-[#b6892f]" />
-          <span className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-[#b6892f]" />
-          <span className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-[#b6892f]" />
+          <span className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 border-l-2 border-t-2 border-[#b6892f]" />
+          <span className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 border-r-2 border-t-2 border-[#b6892f]" />
+          <span className="pointer-events-none absolute bottom-2.5 left-2.5 h-3.5 w-3.5 border-b-2 border-l-2 border-[#b6892f]" />
+          <span className="pointer-events-none absolute bottom-2.5 right-2.5 h-3.5 w-3.5 border-b-2 border-r-2 border-[#b6892f]" />
 
           {/* Header */}
-          <div className="flex flex-col items-center text-center">
+          <div className="flex shrink-0 flex-col items-center text-center">
             <div className="flex items-center gap-3">
               <InstitutionCrest data={data} tone="gold" />
               <div className="text-left">
-                <p className="font-serif text-xs font-bold uppercase tracking-[0.2em] text-[#8d671b] sm:text-sm">
+                <p className="font-serif text-xs font-bold uppercase tracking-[0.18em] text-[#8d671b] sm:text-sm">
                   {data.institutionName || "Institution Name"}
                 </p>
-                <p className="text-[9px] uppercase tracking-[0.18em] text-slate-500">
+                <p className="text-[9px] uppercase tracking-[0.16em] text-slate-500">
                   Official Academic Credential
                 </p>
               </div>
             </div>
-            <h2 className="mt-3 font-serif text-xl font-bold tracking-wide text-slate-900 sm:mt-4 sm:text-3xl">
+            <h2 className="mt-2 font-serif text-lg font-bold tracking-wide text-slate-900 sm:mt-3 sm:text-2xl">
               {data.certificateTitle || "Certificate of Academic Achievement"}
             </h2>
-            <div className="mt-2 h-0.5 w-28 bg-gradient-to-r from-transparent via-[#c49a3a] to-transparent" />
+            <div className="mt-1.5 h-0.5 w-28 bg-gradient-to-r from-transparent via-[#c49a3a] to-transparent" />
           </div>
 
           {/* Body */}
-          <div className="my-auto py-2 text-center">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center py-1 text-center">
             <p className="font-serif text-xs italic text-slate-600 sm:text-sm">
               This is to certify that
             </p>
-            <p className="mt-1 font-serif text-2xl font-bold text-[#1e3a5f] sm:mt-2 sm:text-4xl">
+            <p className="mt-0.5 font-serif text-xl font-bold text-[#1e3a5f] sm:mt-1 sm:text-3xl">
               {data.studentName || "Student Name"}
             </p>
-            <p className="mt-2 text-xs text-slate-600 sm:text-sm">
+            <p className="mt-1.5 text-[11px] text-slate-600 sm:text-xs">
               has successfully completed the academic requirements for
             </p>
-            <p className="mt-1 font-serif text-sm font-semibold text-slate-900 sm:text-lg">
+            <p className="mt-0.5 font-serif text-sm font-semibold text-slate-900 sm:text-base">
               {data.courseOrEventName || "Course / Program Name"}
             </p>
-            <p className="mt-1.5 inline-block rounded-full border border-[#d4af37]/50 bg-[#fdf8e8] px-3.5 py-0.5 text-[11px] font-semibold text-[#7d5a12] sm:text-xs">
+            <p className="mt-1.5 inline-block rounded-full border border-[#d4af37]/50 bg-[#fdf8e8] px-3 py-0.5 text-[10px] font-semibold text-[#7d5a12] sm:text-xs">
               Standing: {data.gradeOrAchievement || "Grade / Achievement"}
             </p>
           </div>
 
-          {/* Footer */}
-          <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#d4af37]/30 pt-3">
-            <div className="space-y-0.5 text-[10px] text-slate-600">
+          {/* Footer: Bottom-left QR | Bottom-center ID & Date | Bottom-right Signatory */}
+          <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-3 border-t border-[#d4af37]/30 pt-2.5 sm:gap-5">
+            <QrVerificationBlock data={data} />
+            <div className="space-y-0.5 pb-1 text-center text-[9px] text-slate-600 sm:text-[10px]">
               <p>
                 <span className="font-semibold text-slate-800">Document ID:</span>{" "}
                 <span className="font-mono">{data.documentId}</span>
@@ -262,8 +270,7 @@ function ClassicAcademicTemplate({
                 {formatDate(data.issueDate)}
               </p>
             </div>
-            <SignatoryBlock data={data} />
-            <QrVerificationBlock data={data} />
+            <SignatoryBlock data={data} align="right" />
           </div>
         </div>
       </div>
@@ -440,7 +447,7 @@ function PremiumAchievementTemplate({
   return (
     <div
       className={cn(
-        "relative aspect-[297/210] w-full overflow-hidden rounded-lg bg-[#0b162a] p-4 text-slate-100 shadow-xl sm:p-7",
+        "relative box-border aspect-[297/210] w-full overflow-hidden rounded-lg bg-[#0b162a] p-4 text-slate-100 shadow-xl sm:p-6",
         className,
       )}
     >
@@ -448,10 +455,10 @@ function PremiumAchievementTemplate({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(212,175,55,0.18),transparent_60%)]"
         aria-hidden="true"
       />
-      <div className="relative flex h-full w-full flex-col justify-between border-2 border-[#d4af37]/80 p-2 sm:p-3">
-        <div className="flex h-full w-full flex-col justify-between border border-[#d4af37]/35 px-5 py-4 sm:px-10 sm:py-7">
+      <div className="relative box-border flex h-full w-full flex-col border-2 border-[#d4af37]/80 p-1.5 sm:p-2.5">
+        <div className="box-border flex h-full w-full flex-col justify-between border border-[#d4af37]/35 px-5 py-4 sm:px-8 sm:py-5">
           {/* Header */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex shrink-0 items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <InstitutionCrest data={data} tone="dark-gold" />
               <div>
@@ -463,44 +470,44 @@ function PremiumAchievementTemplate({
                 </p>
               </div>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#d4af37]/10 text-[#e8c766]">
-              <Award className="h-6 w-6" aria-hidden="true" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#d4af37]/60 bg-[#d4af37]/10 text-[#e8c766]">
+              <Award className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
 
           {/* Body */}
-          <div className="my-auto py-2 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#d4af37]">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center py-1 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4af37] sm:text-[11px]">
               {data.certificateTitle || "Certificate of Excellence"}
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-bold tracking-wide text-white sm:text-4xl">
+            <h2 className="mt-1.5 font-serif text-xl font-bold tracking-wide text-white sm:text-3xl">
               {data.studentName || "Recipient Name"}
             </h2>
-            <p className="mt-2 text-xs text-slate-300 sm:text-sm">
+            <p className="mt-1.5 text-[11px] text-slate-300 sm:text-xs">
               is hereby honored with distinction for
             </p>
-            <p className="mt-1 font-serif text-base font-semibold text-[#f8e7b0] sm:text-xl">
+            <p className="mt-0.5 font-serif text-sm font-semibold text-[#f8e7b0] sm:text-lg">
               {data.courseOrEventName || "Course / Achievement"}
             </p>
-            <p className="mt-2 inline-block rounded-full border border-[#d4af37]/50 bg-[#d4af37]/15 px-4 py-1 text-xs font-semibold text-[#f8e7b0]">
+            <p className="mt-1.5 inline-block rounded-full border border-[#d4af37]/50 bg-[#d4af37]/15 px-3.5 py-0.5 text-[11px] font-semibold text-[#f8e7b0] sm:text-xs">
               {data.gradeOrAchievement || "With Highest Distinction"}
             </p>
           </div>
 
-          {/* Footer */}
-          <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#d4af37]/25 pt-3">
-            <div className="space-y-0.5 text-[10px] text-slate-300">
+          {/* Footer: Bottom-left QR | Bottom-center ID & Date | Bottom-right Signatory */}
+          <div className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-3 border-t border-[#d4af37]/25 pt-2.5 sm:gap-5">
+            <QrVerificationBlock data={data} dark />
+            <div className="space-y-0.5 pb-1 text-center text-[9px] text-slate-300 sm:text-[10px]">
               <p>
                 <span className="text-[#d4af37]">Document ID:</span>{" "}
                 <span className="font-mono">{data.documentId}</span>
               </p>
               <p>
-                <span className="text-[#d4af37]">Issued:</span>{" "}
+                <span className="text-[#d4af37]">Issue Date:</span>{" "}
                 {formatDate(data.issueDate)}
               </p>
             </div>
-            <SignatoryBlock data={data} dark />
-            <QrVerificationBlock data={data} dark />
+            <SignatoryBlock data={data} dark align="right" />
           </div>
         </div>
       </div>
