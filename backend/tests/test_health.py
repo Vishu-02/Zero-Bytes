@@ -26,3 +26,11 @@ def test_docs_endpoint_available() -> None:
     """Swagger UI documentation endpoint is reachable."""
     response = client.get("/docs")
     assert response.status_code == 200
+
+
+def test_cors_allows_local_frontend_origins() -> None:
+    """CORS headers allow localhost:3000 and 127.0.0.1:3000."""
+    for origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+        response = client.get("/api/v1/health", headers={"Origin": origin})
+        assert response.status_code == 200
+        assert response.headers.get("access-control-allow-origin") == origin
