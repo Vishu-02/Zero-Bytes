@@ -1,17 +1,25 @@
 # DocuProof Backend Dependencies (Python >= 3.11)
 # Verified compatible with Python 3.11 - 3.14
 
-# Web API & Validation
+# Web API, Config & Validation
 fastapi==0.165.1
 uvicorn[standard]==0.55.0
 pydantic==2.14.4
 python-multipart==0.0.34
+python-dotenv==1.2.4
+
+# Database & Cloud Storage (Supabase PostgreSQL + SQLAlchemy + Alembic)
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.9
+supabase==2.34.1
 
 # Cryptography
 cryptography==51.0.1
 
-# QR, PDF & Image Processing
+# QR, Barcode, PDF & Image Processing
 qrcode==8.2
+zxing-cpp==3.2.1
 opencv-python==5.1.0.95
 PyMuPDF==2.2
 pillow==13.0.0
@@ -21,4 +29,5 @@ pytesseract==0.3.13
 
 # Testing
 pytest==9.2.0
-httpx==0.29.0
+httpx==0.28.1
+python-barcode==0.16.1
