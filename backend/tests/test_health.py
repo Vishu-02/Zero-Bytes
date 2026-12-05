@@ -1,0 +1,28 @@
+"""Tests for the DocuProof health endpoint."""
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health_endpoint_returns_ok() -> None:
+    """GET /api/v1/health returns 200 OK and expected readiness structure."""
+    response = client.get("/api/v1/health")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert payload["service"] == "docuproof-backend"
+    assert payload["version"] == "0.1.0"
+    assert "checks" in payload
+    assert isinstance(payload["checks"]["tesseract_available"], bool)
+    assert payload["checks"]["signing_key_loaded"] is False
+    assert payload["checks"]["active_key_id"] is None
+
+
+def test_docs_endpoint_available() -> None:
+    """Swagger UI documentation endpoint is reachable."""
+    response = client.get("/docs")
+    assert response.status_code == 200
